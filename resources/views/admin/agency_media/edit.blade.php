@@ -65,14 +65,12 @@
                            {{ $medium->is_active ? 'checked' : '' }}>
                 </div>
             </div>
-            @if(in_array($medium->type, ['events','exhibitions','production']))
             <div class="col-md-8">
                 <label class="form-label">اسم المشروع / Project Name</label>
                 <input type="text" name="project" value="{{ old('project', $medium->project) }}"
                        class="form-control" placeholder="مثال: حفل افتتاح، معرض الرياض 2025...">
                 <small class="text-muted">الصور والفيديوهات بنفس اسم المشروع ستُجمّع مع بعضها</small>
             </div>
-            @endif
             <div class="col-md-6">
                 <label class="form-label">العنوان (EN)</label>
                 <input type="text" name="title_en" value="{{ old('title_en', $medium->title_en) }}" class="form-control">

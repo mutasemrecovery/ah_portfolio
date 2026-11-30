@@ -797,6 +797,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const title  = projCard.dataset.projName || '';
         if (!slides.length) return;
 
+        // Single PDF → open directly in new tab
+        if (slides.length === 1 && /\.pdf$/i.test(slides[0].lightboxSrc || '')) {
+          window.open(slides[0].lightboxSrc, '_blank');
+          return;
+        }
+
         const overlay = document.createElement('div');
         overlay.className = 'vgrid';
         overlay.innerHTML =
@@ -866,6 +872,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cards.forEach(card => {
           card.addEventListener('click', () => {
             const startIdx = parseInt(card.dataset.idx);
+            const slide    = slides[startIdx];
+            if (slide && /\.pdf$/i.test(slide.lightboxSrc || '')) {
+              window.open(slide.lightboxSrc, '_blank');
+              return;
+            }
             closeGrid();
             setTimeout(() => lbOpen(slides.map(slideToFakePhone), startIdx), 270);
           });
