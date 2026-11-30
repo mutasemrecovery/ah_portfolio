@@ -11,7 +11,9 @@
       "Read(//c/xampp/htdocs\" 2>/dev/**)",
       "Bash(php artisan *)",
       "Bash(php -r \"echo PHP_VERSION;\")",
-      "WebFetch(domain:portfolio.ahgrp.com)"
+      "WebFetch(domain:portfolio.ahgrp.com)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
