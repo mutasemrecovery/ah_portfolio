@@ -978,11 +978,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }));
 
-    // Apply sector from URL on page load
+    // Apply sector from URL on page load, or default to first specific sector
     const urlSector = new URLSearchParams(window.location.search).get('sector');
     if (urlSector) {
       const btn = document.querySelector(`.sector-pill[data-sector="${CSS.escape(urlSector)}"]`);
       if (btn) { suppressHistory = true; btn.click(); suppressHistory = false; }
+    } else {
+      const firstBtn = document.querySelector('.sector-pill:not([data-sector="all"])');
+      if (firstBtn) { suppressHistory = true; firstBtn.click(); suppressHistory = false; }
     }
 
     // Handle browser back/forward
