@@ -9,14 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('agency_media', function (Blueprint $table) {
-            $table->string('project', 200)->nullable()->after('sector');
+            $table->string('project_ar', 200)->nullable()->after('sector');
+            $table->string('project_en', 200)->nullable()->after('project_ar');
         });
     }
 
     public function down(): void
     {
         Schema::table('agency_media', function (Blueprint $table) {
-            $table->dropColumn('project');
+            $table->dropColumn(['project_ar', 'project_en']);
         });
     }
 };

@@ -85,8 +85,11 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
   $isVi       = $key === 'vi';
   $defaultGroup = $isAr ? 'عام' : 'General';
 
-  // Group by project name; unnamed items → default group
-  $projects = $panelItems->groupBy(fn($m) => ($m->project ?? '') !== '' ? $m->project : $defaultGroup);
+  // Group by localised project name; unnamed items → default group
+  $projects = $panelItems->groupBy(function($m) use ($locale, $defaultGroup) {
+      $name = ($locale === 'ar' ? ($m->project_ar ?? '') : '') ?: ($m->project_en ?? '') ?: ($m->project_ar ?? '');
+      return $name !== '' ? $name : $defaultGroup;
+  });
 @endphp
 
 <div class="proj-panel" data-panel="{{ $key }}" {{ $isFirst ? '' : 'style="display:none"' }}>

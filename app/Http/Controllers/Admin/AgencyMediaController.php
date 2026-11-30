@@ -40,17 +40,19 @@ class AgencyMediaController extends Controller
             'thumbnail'   => 'nullable|image|max:2048',
             'sort_order'  => 'nullable|integer|min:0',
             'sector'      => 'nullable|string|max:100',
-            'project'     => 'nullable|string|max:200',
+            'project_ar'  => 'nullable|string|max:200',
+            'project_en'  => 'nullable|string|max:200',
         ]);
 
         $base = [
-            'type'      => $request->type,
-            'title_en'  => $request->title_en,
-            'title_ar'  => $request->title_ar,
-            'url'       => $request->url,
-            'sector'    => $request->sector ?: null,
-            'project'   => $request->project ?: null,
-            'is_active' => $request->boolean('is_active', true),
+            'type'       => $request->type,
+            'title_en'   => $request->title_en,
+            'title_ar'   => $request->title_ar,
+            'url'        => $request->url,
+            'sector'     => $request->sector ?: null,
+            'project_ar' => $request->project_ar ?: null,
+            'project_en' => $request->project_en ?: null,
+            'is_active'  => $request->boolean('is_active', true),
         ];
 
         $thumbPath = null;
@@ -103,7 +105,8 @@ class AgencyMediaController extends Controller
             'thumbnail'  => 'nullable|image|max:2048',
             'sort_order' => 'nullable|integer|min:0',
             'sector'     => 'nullable|string|max:100',
-            'project'    => 'nullable|string|max:200',
+            'project_ar' => 'nullable|string|max:200',
+            'project_en' => 'nullable|string|max:200',
         ]);
 
         $data = [
@@ -113,7 +116,8 @@ class AgencyMediaController extends Controller
             'url'        => $request->url,
             'sort_order' => $request->sort_order ?? 0,
             'sector'     => $request->sector ?: null,
-            'project'    => $request->project ?: null,
+            'project_ar' => $request->project_ar ?: null,
+            'project_en' => $request->project_en ?: null,
             'is_active'  => $request->boolean('is_active', true),
         ];
 

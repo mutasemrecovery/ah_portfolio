@@ -64,11 +64,16 @@
                     <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
                 </div>
             </div>
-            <div class="col-md-8" id="project-wrap">
-                <label class="form-label">اسم المشروع / Project Name</label>
-                <input type="text" name="project" id="media-project" value="{{ old('project') }}"
-                       class="form-control" placeholder="مثال: حفل افتتاح، معرض الرياض 2025...">
-                <small class="text-muted">الصور والفيديوهات بنفس اسم المشروع ستُجمّع مع بعضها</small>
+            <div class="col-md-4" id="project-wrap">
+                <label class="form-label">اسم المشروع (AR)</label>
+                <input type="text" name="project_ar" id="media-project" value="{{ old('project_ar') }}"
+                       class="form-control" dir="rtl" placeholder="مثال: حفل افتتاح...">
+                <small class="text-muted">الصور بنفس الاسم ستُجمّع معاً</small>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">اسم المشروع (EN)</label>
+                <input type="text" name="project_en" value="{{ old('project_en') }}"
+                       class="form-control" placeholder="e.g. Riyadh Exhibition 2025">
             </div>
             <div class="col-md-6">
                 <label class="form-label">العنوان (EN)</label>
