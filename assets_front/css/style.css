@@ -1261,6 +1261,20 @@ section {
 .phones:hover .phone--b { transform: rotate(-9deg) translateY(-10px); }
 .phones:hover .phone--d { transform: rotate(9deg)  translateY(-10px); }
 
+/* Empty state inside phone cluster */
+.phones-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, .3);
+  text-align: center;
+  padding: 40px 20px;
+}
+.phones-empty p { margin: 0; font-size: 14px; }
+.showcase--even .phones-empty,
+.showcase--recovery .phones-empty { color: rgba(7, 0, 72, .35); }
+
 /* Play button overlay on center phone */
 .play::after {
   content: "";
