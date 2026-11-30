@@ -131,10 +131,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let timer = null;
 
     const setDataset = (phone, slide) => {
-      ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle'].forEach(key => {
-        if (slide[key]) phone.dataset[key] = slide[key];
-        else delete phone.dataset[key];
+      ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle', 'projSlides', 'projName'].forEach(key => {
+        delete phone.dataset[key];
       });
+      if (slide.projSlides && slide.projSlides.length) {
+        phone.dataset.projSlides = JSON.stringify(slide.projSlides);
+        phone.dataset.projName   = slide.projName || '';
+      } else {
+        ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle'].forEach(key => {
+          if (slide[key]) phone.dataset[key] = slide[key];
+        });
+      }
     };
 
     const rotatePhones = () => {
@@ -790,8 +797,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('click', e => {
-      // proj-card → open vgrid with project slides
-      const projCard = e.target.closest('.proj-card');
+      // proj-card OR project phone → open vgrid with project slides
+      const projCard = e.target.closest('.proj-card, .phone[data-proj-slides]');
       if (projCard) {
         const slides = JSON.parse(projCard.dataset.projSlides || '[]');
         const title  = projCard.dataset.projName || '';

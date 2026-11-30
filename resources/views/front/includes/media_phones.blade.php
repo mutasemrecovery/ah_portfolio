@@ -6,7 +6,7 @@ $sectorEnMap = isset($allSectors)
     ? $allSectors->pluck('name_en', 'name')->toArray()
     : [];
 
-// Convert a collection of AgencyMedia → slide objects
+// Convert AgencyMedia collection → slide objects
 $toSlides = function($items) use ($locale, $sectorEnMap) {
     return $items->map(function($m) use ($locale, $sectorEnMap) {
         $isYt  = $m->url && preg_match('/youtube\.com|youtu\.be/i', $m->url);
@@ -37,6 +37,42 @@ $toSlides = function($items) use ($locale, $sectorEnMap) {
             'mediaKind'      => $isVid ? 'video' : ($m->type === 'website' ? 'website' : 'image'),
             'sector'         => $m->sector ?? '',
             'sector_en'      => $sectorEnMap[$m->sector ?? ''] ?? '',
+        ];
+    })->filter()->values();
+};
+
+// Build "project slides" — each entry is one project (or one item for vi/w)
+// with a projSlides array containing all its media items.
+$buildPanelSlides = function($panelItems, $key) use ($toSlides, $locale, $isAr) {
+    $defaultGroup = $isAr ? 'عام' : 'General';
+
+    if (in_array($key, ['vi', 'w'])) {
+        // vi/w: no grouping — each item is its own card
+        return $toSlides($panelItems)->map(fn($s) => array_merge($s, [
+            'projName'   => $s['lightboxTitle'] ?: ($isAr ? 'عرض' : 'View'),
+            'projSlides' => [$s],
+        ]))->values();
+    }
+
+    // Other tabs: group by project name
+    $grouped = $panelItems->groupBy(function($m) use ($locale, $defaultGroup) {
+        $name = ($locale === 'ar' ? ($m->project_ar ?? '') : '') ?: ($m->project_en ?? '') ?: ($m->project_ar ?? '');
+        return $name !== '' ? $name : $defaultGroup;
+    });
+
+    return $grouped->map(function($projItems, $projName) use ($toSlides) {
+        $projSlides = $toSlides($projItems);
+        if ($projSlides->isEmpty()) return null;
+        $thumb = $projSlides->first(fn($s) => $s['thumbnail'])['thumbnail'] ?? '';
+        return [
+            'thumbnail'   => $thumb,
+            'lightboxSrc' => '',
+            'lightboxTitle' => $projName,
+            'mediaKind'   => 'project',
+            'sector'      => $projSlides->first()['sector'] ?? '',
+            'sector_en'   => $projSlides->first()['sector_en'] ?? '',
+            'projName'    => $projName,
+            'projSlides'  => $projSlides->values()->toArray(),
         ];
     })->filter()->values();
 };
@@ -83,16 +119,15 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
 {{-- ══ Phone cluster panels ══ --}}
 @foreach($visibleTabs as $i => $key)
 @php
-  $panelItems = $allPanels[$key];
-  $isFirst    = $i === 0;
-  $allSlides  = $toSlides($panelItems)->values();
+  $panelItems   = $allPanels[$key];
+  $isFirst      = $i === 0;
+  $panelSlides  = $buildPanelSlides($panelItems, $key)->values();
 @endphp
 
 <div class="phones" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif
-     @if($allSlides->isNotEmpty()) data-all-slides='@json($allSlides)' @endif>
+     @if($panelSlides->isNotEmpty()) data-all-slides='@json($panelSlides)' @endif>
 
   @if($panelItems->isEmpty())
-  {{-- Empty state --}}
   <div class="phones-empty">
     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".3">
       <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
@@ -103,16 +138,14 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
 
   @else
   @foreach($phonePositions as $pi => $pos)
-  @php $slide = $allSlides->get($pi); @endphp
+  @php $pSlide = $panelSlides->get($pi); @endphp
   <div class="phone phone--{{ $pos }}"
-       @if($slide && $slide['lightboxSrc'])
-         data-lightbox-type="{{ $slide['lightboxType'] }}"
-         data-lightbox-src="{{ $slide['lightboxSrc'] }}"
-         data-lightbox-poster="{{ $slide['lightboxPoster'] }}"
-         data-lightbox-title="{{ $slide['lightboxTitle'] }}"
+       @if($pSlide)
+         data-proj-slides='@json($pSlide['projSlides'])'
+         data-proj-name="{{ $pSlide['projName'] }}"
        @endif>
-    @if($slide && $slide['thumbnail'])
-      <img src="{{ $slide['thumbnail'] }}" alt="{{ $slide['lightboxTitle'] ?? '' }}" class="phone-media" loading="lazy">
+    @if($pSlide && $pSlide['thumbnail'])
+      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] ?? '' }}" class="phone-media" loading="lazy">
     @else
       <span class="ph ph--phone"></span>
     @endif
