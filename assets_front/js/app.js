@@ -942,27 +942,6 @@ document.addEventListener('DOMContentLoaded', () => {
     lbOpen = open; // expose to openVideoGrid
   })();
 
-  /* ---- Proj-card sector filter ---- */
-  document.querySelectorAll('.proj-panel').forEach(panel => {
-    panel.addEventListener('sector:filter', e => {
-      const sector = e.detail.sector;
-      let visible = 0;
-      panel.querySelectorAll('.proj-card').forEach(card => {
-        const match = sector === 'all' || !card.dataset.sector || card.dataset.sector === sector;
-        card.style.display = match ? '' : 'none';
-        if (match) visible++;
-      });
-      let empty = panel.querySelector('.proj-panel__empty');
-      if (!empty) {
-        empty = document.createElement('div');
-        empty.className = 'proj-panel__empty';
-        empty.innerHTML = '<p>' + (document.documentElement.lang === 'ar' ? 'لا يوجد محتوى بعد' : 'No content yet') + '</p>';
-        panel.appendChild(empty);
-      }
-      empty.style.display = visible === 0 ? '' : 'none';
-    });
-  });
-
   /* ---- Sector filter ---- */
   let suppressHistory = false;
   const sectorBtns = [...document.querySelectorAll('.sector-pill')];
@@ -999,14 +978,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }));
 
-    // Apply sector from URL on page load, or default to first specific sector
+    // Apply sector from URL on page load
     const urlSector = new URLSearchParams(window.location.search).get('sector');
     if (urlSector) {
       const btn = document.querySelector(`.sector-pill[data-sector="${CSS.escape(urlSector)}"]`);
       if (btn) { suppressHistory = true; btn.click(); suppressHistory = false; }
-    } else {
-      const firstBtn = document.querySelector('.sector-pill:not([data-sector="all"])');
-      if (firstBtn) { suppressHistory = true; firstBtn.click(); suppressHistory = false; }
     }
 
     // Handle browser back/forward

@@ -92,7 +92,7 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
   });
 @endphp
 
-<div class="proj-panel" data-panel="{{ $key }}" {{ $isFirst ? '' : 'style="display:none"' }}>
+<div class="proj-panel" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif>
 
   @if($panelItems->isEmpty())
     <div class="proj-panel__empty">
