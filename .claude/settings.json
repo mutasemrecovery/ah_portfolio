@@ -10,7 +10,8 @@
       "Bash(Sort-Object FullName)",
       "Read(//c/xampp/htdocs\" 2>/dev/**)",
       "Bash(php artisan *)",
-      "Bash(php -r \"echo PHP_VERSION;\")"
+      "Bash(php -r \"echo PHP_VERSION;\")",
+      "WebFetch(domain:portfolio.ahgrp.com)"
     ]
   }
 }
