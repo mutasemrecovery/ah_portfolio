@@ -2,8 +2,17 @@
   <button class="tabs__btn is-active" data-tab="v">{{ __('front.tab_videos') }}</button>
   <button class="tabs__btn" data-tab="i">{{ __('front.tab_images') }}</button>
   <button class="tabs__btn" data-tab="vi">{{ __('front.tab_visual_identity') }}</button>
-  @if($websites->isNotEmpty())
+  @if(($websites ?? collect())->isNotEmpty())
   <button class="tabs__btn" data-tab="w">{{ __('front.tab_websites') }}</button>
+  @endif
+  @if(($eventsMedia ?? collect())->isNotEmpty())
+  <button class="tabs__btn" data-tab="ev">{{ app()->getLocale() === 'ar' ? 'فعاليات' : 'Events' }}</button>
+  @endif
+  @if(($exhibitionMedia ?? collect())->isNotEmpty())
+  <button class="tabs__btn" data-tab="ex">{{ app()->getLocale() === 'ar' ? 'معارض' : 'Exhibitions' }}</button>
+  @endif
+  @if(($productionMedia ?? collect())->isNotEmpty())
+  <button class="tabs__btn" data-tab="pr">{{ app()->getLocale() === 'ar' ? 'إنتاج' : 'Production' }}</button>
   @endif
 </div>
 
@@ -110,7 +119,6 @@ $allISlides = $images->filter(fn($v) => $v->file_path)->map(function($v) use ($l
 @php $viItems = $visualIdentities ?? collect(); @endphp
 <div class="pdf-shelf" data-panel="vi" style="display:none">
   @if($viItems->isNotEmpty())
-
     @foreach($viItems as $i => $item)
     <div class="pdf-card {{ $i > 0 ? 'pdf-card--hidden' : '' }}"
          data-lightbox-type="website"
@@ -137,7 +145,6 @@ $allISlides = $images->filter(fn($v) => $v->file_path)->map(function($v) use ($l
       @endif
     </div>
     @endforeach
-
     @if($viItems->count() > 1)
     <div class="pdf-shelf__nav">
       <button class="pdf-shelf__btn pdf-shelf__btn--prev" aria-label="السابق">&#x2039;</button>
@@ -145,7 +152,6 @@ $allISlides = $images->filter(fn($v) => $v->file_path)->map(function($v) use ($l
       <button class="pdf-shelf__btn pdf-shelf__btn--next" aria-label="التالي">&#x203A;</button>
     </div>
     @endif
-
   @else
     <div class="pdf-empty">
       <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".35"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -156,14 +162,13 @@ $allISlides = $images->filter(fn($v) => $v->file_path)->map(function($v) use ($l
 
 {{-- Websites panel --}}
 @php
-$allWSlides = $websites->filter(fn($v) => $v->url)->map(function($v) use ($locale, $sectorEnMap) {
+$allWSlides = ($websites ?? collect())->filter(fn($v) => $v->url)->map(function($v) use ($locale, $sectorEnMap) {
     $thumb  = $v->thumbnail
         ? (str_starts_with($v->thumbnail, 'http') ? $v->thumbnail : asset($v->thumbnail))
         : null;
-    $domain = parse_url($v->url, PHP_URL_HOST) ?? $v->url;
     return [
         'thumbnail'      => $thumb ?? '',
-        'domain'         => $domain,
+        'domain'         => parse_url($v->url, PHP_URL_HOST) ?? $v->url,
         'lightboxType'   => 'website',
         'lightboxSrc'    => $v->url,
         'lightboxPoster' => '',
@@ -174,9 +179,10 @@ $allWSlides = $websites->filter(fn($v) => $v->url)->map(function($v) use ($local
     ];
 })->values()->toArray();
 @endphp
+@if(($websites ?? collect())->isNotEmpty())
 <div class="phones" data-panel="w" style="display:none" data-all-slides='@json($allWSlides)'>
   @for($p = 0; $p < 5; $p++)
-  @php $item = $websites->get($p); @endphp
+  @php $item = ($websites ?? collect())->get($p); @endphp
   <div class="phone phone--{{ ['a','b','c','d','e'][$p] }} {{ $p === 2 ? 'play' : '' }}"
        @if($item && $item->url)
          data-href="{{ $item->url }}"
@@ -185,10 +191,8 @@ $allWSlides = $websites->filter(fn($v) => $v->url)->map(function($v) use ($local
          data-lightbox-title="{{ $item->{'title_' . $locale} ?? '' }}"
        @endif>
     @if($item && $item->thumbnail)
-      {{-- Screenshot/thumbnail uploaded for this website --}}
       <img src="{{ asset($item->thumbnail) }}" alt="{{ $item->{'title_' . $locale} ?? '' }}" class="phone-media">
     @elseif($item && $item->url)
-      {{-- No thumbnail: show domain + globe icon --}}
       <div class="phone-media phone-site">
         <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5">
           <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
@@ -201,3 +205,71 @@ $allWSlides = $websites->filter(fn($v) => $v->url)->map(function($v) use ($local
   </div>
   @endfor
 </div>
+@endif
+
+{{-- ══ Sub-category panels: Events / Exhibitions / Production ══ --}}
+@foreach([
+    'ev' => $eventsMedia     ?? collect(),
+    'ex' => $exhibitionMedia ?? collect(),
+    'pr' => $productionMedia ?? collect(),
+] as $panelKey => $panelItems)
+@if($panelItems->isNotEmpty())
+@php
+  $projects = $panelItems->groupBy(fn($m) => $m->project ?: ($locale === 'ar' ? 'عام' : 'General'));
+@endphp
+
+<div class="proj-panel" data-panel="{{ $panelKey }}" style="display:none">
+  @foreach($projects as $projName => $projItems)
+  @php
+    $projSlides = $projItems->map(function($m) use ($locale, $sectorEnMap) {
+        $isYt  = $m->url && preg_match('/youtube\.com|youtu\.be/i', $m->url);
+        $isVid = $isYt || ($m->file_path && preg_match('/\.(mp4|webm|mov|ogg|avi)$/i', $m->file_path ?? ''));
+        $thumb = $m->thumbnail
+            ? (str_starts_with($m->thumbnail, 'http') ? $m->thumbnail : asset($m->thumbnail))
+            : null;
+        if ($isYt && !$thumb) {
+            preg_match('/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $m->url, $ym);
+            $thumb = isset($ym[1]) ? "https://img.youtube.com/vi/{$ym[1]}/hqdefault.jpg" : null;
+        }
+        $lSrc = $isYt ? $m->url : ($m->file_path ? asset($m->file_path) : '');
+        if (!$lSrc) return null;
+        return [
+            'thumbnail'      => $thumb ?? '',
+            'lightboxType'   => $isYt ? 'youtube' : ($isVid ? 'video' : 'image'),
+            'lightboxSrc'    => $lSrc,
+            'lightboxPoster' => $thumb ?? '',
+            'lightboxTitle'  => $m->{'title_' . $locale} ?? '',
+            'mediaKind'      => $isVid ? 'video' : 'image',
+            'sector'         => $m->sector ?? '',
+            'sector_en'      => $sectorEnMap[$m->sector ?? ''] ?? '',
+        ];
+    })->filter()->values();
+
+    $cardThumb = $projSlides->first(fn($s) => $s['thumbnail'])['thumbnail'] ?? '';
+    $hasVideo  = $projSlides->contains(fn($s) => $s['mediaKind'] === 'video');
+  @endphp
+
+  <button class="proj-card" type="button"
+          data-proj-name="{{ $projName }}"
+          data-proj-slides='@json($projSlides->values())'>
+    <div class="proj-card__thumb">
+      @if($cardThumb)
+        <img src="{{ $cardThumb }}" alt="{{ $projName }}" class="proj-card__img" loading="lazy">
+      @else
+        <div class="proj-card__img-ph"></div>
+      @endif
+      @if($hasVideo)
+      <div class="proj-card__play">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      @endif
+    </div>
+    <div class="proj-card__info">
+      <p class="proj-card__name">{{ $projName }}</p>
+      <span class="proj-card__count">{{ $projSlides->count() }} {{ $locale === 'ar' ? 'عنصر' : 'items' }}</span>
+    </div>
+  </button>
+  @endforeach
+</div>
+@endif
+@endforeach

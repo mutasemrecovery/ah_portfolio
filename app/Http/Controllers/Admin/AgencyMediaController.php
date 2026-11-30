@@ -40,6 +40,7 @@ class AgencyMediaController extends Controller
             'thumbnail'   => 'nullable|image|max:2048',
             'sort_order'  => 'nullable|integer|min:0',
             'sector'      => 'nullable|string|max:100',
+            'project'     => 'nullable|string|max:200',
         ]);
 
         $base = [
@@ -48,6 +49,7 @@ class AgencyMediaController extends Controller
             'title_ar'  => $request->title_ar,
             'url'       => $request->url,
             'sector'    => $request->sector ?: null,
+            'project'   => $request->project ?: null,
             'is_active' => $request->boolean('is_active', true),
         ];
 
@@ -101,6 +103,7 @@ class AgencyMediaController extends Controller
             'thumbnail'  => 'nullable|image|max:2048',
             'sort_order' => 'nullable|integer|min:0',
             'sector'     => 'nullable|string|max:100',
+            'project'    => 'nullable|string|max:200',
         ]);
 
         $data = [
@@ -110,6 +113,7 @@ class AgencyMediaController extends Controller
             'url'        => $request->url,
             'sort_order' => $request->sort_order ?? 0,
             'sector'     => $request->sector ?: null,
+            'project'    => $request->project ?: null,
             'is_active'  => $request->boolean('is_active', true),
         ];
 

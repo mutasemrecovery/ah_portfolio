@@ -790,6 +790,90 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('click', e => {
+      // proj-card → open vgrid with project slides
+      const projCard = e.target.closest('.proj-card');
+      if (projCard) {
+        const slides = JSON.parse(projCard.dataset.projSlides || '[]');
+        const title  = projCard.dataset.projName || '';
+        if (!slides.length) return;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'vgrid';
+        overlay.innerHTML =
+          '<div class="vgrid__header">' +
+            `<h3 class="vgrid__title">${title}</h3>` +
+            '<div class="vgrid__search-wrap">' +
+              '<svg class="vgrid__search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">' +
+                '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
+              '</svg>' +
+              `<input type="search" class="vgrid__search" placeholder="${isAr ? 'ابحث...' : 'Search...'}">` +
+            '</div>' +
+            '<button class="vgrid__close" aria-label="Close">&#x2715;</button>' +
+          '</div>' +
+          '<div class="vgrid__body">' +
+            '<div class="vgrid__grid">' +
+              slides.map((s, i) => {
+                const isVid = s.mediaKind === 'video' || s.lightboxType === 'youtube';
+                const thumb = s.thumbnail || s.lightboxPoster || '';
+                return `<button class="vgrid__card" data-idx="${i}" data-title="${(s.lightboxTitle || '').toLowerCase()}" data-sector="" type="button">` +
+                  `<div class="vgrid__thumb-wrap">` +
+                    (thumb ? `<img src="${thumb}" alt="${s.lightboxTitle || ''}" class="vgrid__thumb" loading="lazy">` : '') +
+                    `<div class="vgrid__play"><div class="vgrid__play-icon">` +
+                      (isVid
+                        ? `<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`
+                      ) +
+                    `</div></div>` +
+                  `</div>` +
+                  (s.lightboxTitle ? `<p class="vgrid__label">${s.lightboxTitle}</p>` : '') +
+                `</button>`;
+              }).join('') +
+            '</div>' +
+            `<p class="vgrid__empty" hidden>${isAr ? 'لا توجد نتائج' : 'No results'}</p>` +
+          '</div>';
+
+        document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+
+        const searchInput = overlay.querySelector('.vgrid__search');
+        const cards       = [...overlay.querySelectorAll('.vgrid__card')];
+        const emptyMsg    = overlay.querySelector('.vgrid__empty');
+
+        const filterCards = q => {
+          const query = (q || '').toLowerCase().trim();
+          let visible = 0;
+          cards.forEach(c => {
+            const show = !query || c.dataset.title.includes(query);
+            c.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          emptyMsg.hidden = visible > 0;
+        };
+
+        searchInput.addEventListener('input', () => filterCards(searchInput.value));
+
+        const closeGrid = () => {
+          overlay.classList.remove('is-open');
+          setTimeout(() => { overlay.remove(); document.body.style.overflow = ''; }, 260);
+        };
+
+        overlay.querySelector('.vgrid__close').addEventListener('click', closeGrid);
+        document.addEventListener('keydown', function escGrid(e) {
+          if (e.key === 'Escape') { closeGrid(); document.removeEventListener('keydown', escGrid); }
+        });
+
+        cards.forEach(card => {
+          card.addEventListener('click', () => {
+            const startIdx = parseInt(card.dataset.idx);
+            closeGrid();
+            setTimeout(() => lbOpen(slides.map(slideToFakePhone), startIdx), 270);
+          });
+        });
+
+        return;
+      }
+
       // mgrid "View All" button
       const viewAllBtn = e.target.closest('.mgrid__view-all');
       if (viewAllBtn) {

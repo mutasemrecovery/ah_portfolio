@@ -64,6 +64,12 @@
                     <input class="form-check-input" type="checkbox" name="is_active" value="1" checked>
                 </div>
             </div>
+            <div class="col-md-8" id="project-wrap" style="display:none">
+                <label class="form-label">اسم المشروع / Project Name <span class="text-danger">*</span></label>
+                <input type="text" name="project" id="media-project" value="{{ old('project') }}"
+                       class="form-control" placeholder="مثال: حفل افتتاح، معرض الرياض 2025...">
+                <small class="text-muted">الصور والفيديوهات بنفس اسم المشروع ستُجمّع مع بعضها</small>
+            </div>
             <div class="col-md-6">
                 <label class="form-label">العنوان (EN)</label>
                 <input type="text" name="title_en" value="{{ old('title_en') }}" class="form-control">
@@ -140,7 +146,15 @@
         production:      { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
     };
 
+    const projectWrap = document.getElementById('project-wrap');
+    const projectEl   = document.getElementById('media-project');
+    const subTypes    = ['events', 'exhibitions', 'production'];
+
     typeEl.addEventListener('change', function () {
+        const isSubType = subTypes.includes(this.value);
+        projectWrap.style.display = isSubType ? '' : 'none';
+        projectEl.required        = isSubType;
+
         const fc = fileCfg[this.value] || fileCfg.image;
         if (fc.show) {
             fileEl.accept        = fc.accept;

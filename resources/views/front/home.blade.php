@@ -186,15 +186,18 @@
 <!-- ================= AGENCY SHOWCASES ================= -->
 @foreach($agencies as $index => $agency)
 @php
-  $isEven   = $index % 2 === 0;
-  $videos   = ($agency->media ?? collect())->where('type', 'video')->values();
-  $images   = ($agency->media ?? collect())->where('type', 'image')->values();
-  $websites = ($agency->media ?? collect())->where('type', 'website')->values();
+  $isEven          = $index % 2 === 0;
+  $videos          = ($agency->media ?? collect())->where('type', 'video')->values();
+  $images          = ($agency->media ?? collect())->where('type', 'image')->values();
+  $websites        = ($agency->media ?? collect())->where('type', 'website')->values();
   $visualIdentities = $agencies
       ->flatMap(fn($itemAgency) => ($itemAgency->media ?? collect())->where('type', 'visual_identity'))
       ->sortBy('sort_order')
       ->values();
-  $agencySectors = ($agency->media ?? collect())
+  $eventsMedia     = ($agency->media ?? collect())->where('type', 'events')->where('is_active', true)->values();
+  $exhibitionMedia = ($agency->media ?? collect())->where('type', 'exhibitions')->where('is_active', true)->values();
+  $productionMedia = ($agency->media ?? collect())->where('type', 'production')->where('is_active', true)->values();
+  $agencySectors   = ($agency->media ?? collect())
       ->pluck('sector')
       ->filter(fn($s) => (bool) $s)
       ->unique()
@@ -247,7 +250,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','locale'))
       @endif
     </div>
 
@@ -257,7 +260,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','locale'))
       @endif
     </div>
 
@@ -288,27 +291,6 @@
     @endif
   </div>
 </section>
-
-{{-- Events / Exhibitions / Production sub-sections --}}
-@php
-$subTypes = [
-    'events'      => ['en' => 'Events',      'ar' => 'الفعاليات'],
-    'exhibitions' => ['en' => 'Exhibitions', 'ar' => 'المعارض'],
-    'production'  => ['en' => 'Production',  'ar' => 'الإنتاج'],
-];
-@endphp
-@foreach($subTypes as $typeKey => $typeNames)
-@php $typeMedia = ($agency->media ?? collect())->where('type', $typeKey)->where('is_active', true)->values(); @endphp
-@if($typeMedia->isNotEmpty())
-<section class="msection" id="{{ $agency->slug }}-{{ $typeKey }}"
-         data-agency-section data-agency-sectors="{{ $agencySectors }}">
-  <div class="msection__inner reveal">
-    <h2 class="msection__title">{{ $locale === 'ar' ? $typeNames['ar'] : $typeNames['en'] }}</h2>
-    @include('front.includes.media_grid', ['mediaItems' => $typeMedia, 'locale' => $locale])
-  </div>
-</section>
-@endif
-@endforeach
 
 @endforeach
 
