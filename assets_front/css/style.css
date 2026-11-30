@@ -2417,8 +2417,19 @@ section {
   color: rgba(255, 255, 255, .4);
 }
 
+/* Visual identity & websites: 3-column to stay compact */
+.proj-panel[data-panel="vi"],
+.proj-panel[data-panel="w"] {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
 @media (max-width: 480px) {
   .proj-panel { grid-template-columns: 1fr; gap: 10px; }
+  .proj-panel[data-panel="vi"],
+  .proj-panel[data-panel="w"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* ---- Empty panel state ---- */
@@ -2495,6 +2506,10 @@ section {
   font-size: 15px;
   line-height: 1.7;
   margin-bottom: 20px;
+}
+.showcase--even .showcase__desc,
+.showcase--recovery .showcase__desc {
+  color: rgba(7, 0, 72, .72);
 }
 
 /* ---- Showcase inner — grid variant (wider right column) ---- */
