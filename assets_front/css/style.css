@@ -853,7 +853,8 @@ section {
    ───────────────────────────────────────────────────────────── */
 .tabs {
   display: flex;
-  gap: 32px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   border-bottom: 2px solid rgba(7, 0, 72, 0.15);
   margin-bottom: 32px;
 }
@@ -2418,6 +2419,74 @@ section {
 
 @media (max-width: 480px) {
   .proj-panel { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* ---- Empty panel state ---- */
+.proj-panel__empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: rgba(255, 255, 255, .3);
+  text-align: center;
+}
+.proj-panel__empty p { margin: 0; font-size: 14px; }
+
+/* ---- PDF card placeholder ---- */
+.proj-card--pdf .proj-card__thumb { background: rgba(255,255,255,.08); }
+.proj-card__pdf-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, .5);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+/* ---- Light section (Recovery / even) overrides ---- */
+.showcase--even .proj-card,
+.showcase--recovery .proj-card {
+  background: rgba(0, 0, 0, .07);
+  border-color: rgba(0, 0, 0, .1);
+}
+.showcase--even .proj-card:hover,
+.showcase--recovery .proj-card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+}
+.showcase--even .proj-card__thumb,
+.showcase--recovery .proj-card__thumb {
+  background: rgba(0, 0, 0, .06);
+}
+.showcase--even .proj-card__img-ph,
+.showcase--recovery .proj-card__img-ph {
+  background: rgba(0, 0, 0, .06);
+}
+.showcase--even .proj-card__name,
+.showcase--recovery .proj-card__name {
+  color: #070048;
+}
+.showcase--even .proj-card__count,
+.showcase--recovery .proj-card__count {
+  color: rgba(7, 0, 72, .5);
+}
+.showcase--even .proj-panel__empty,
+.showcase--recovery .proj-panel__empty {
+  color: rgba(7, 0, 72, .35);
+}
+.showcase--even .proj-card--pdf .proj-card__thumb,
+.showcase--recovery .proj-card--pdf .proj-card__thumb {
+  background: rgba(0, 0, 0, .06);
+}
+.showcase--even .proj-card__pdf-ph,
+.showcase--recovery .proj-card__pdf-ph {
+  color: rgba(7, 0, 72, .4);
 }
 
 /* ---- Showcase description (grid agencies) ---- */

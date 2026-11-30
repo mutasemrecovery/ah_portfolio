@@ -317,21 +317,3 @@
 
 @endsection
 
-@push('scripts')
-<script>
-document.querySelectorAll('[data-tabs]').forEach(function (tabs) {
-    tabs.querySelectorAll('.tabs__btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var tab = this.dataset.tab;
-            tabs.querySelectorAll('.tabs__btn').forEach(function (b) {
-                b.classList.toggle('is-active', b === btn);
-            });
-            var parent = tabs.parentElement;
-            parent.querySelectorAll('[data-panel]').forEach(function (panel) {
-                panel.style.display = panel.dataset.panel === tab ? '' : 'none';
-            });
-        });
-    });
-});
-</script>
-@endpush

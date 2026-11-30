@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       panels.forEach(panel => {
         const isActive = panel.dataset.panel === btn.dataset.tab;
-        panel.style.display = isActive ? 'flex' : 'none';
+        panel.style.display = isActive ? '' : 'none';
         panel.dispatchEvent(new CustomEvent(isActive ? 'phones:show' : 'phones:hide'));
 
         if (isActive) {
