@@ -112,6 +112,7 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
     @endphp
     <button class="proj-card {{ $isPdf ? 'proj-card--pdf' : '' }}" type="button"
             data-proj-name="{{ $slide['lightboxTitle'] ?: ($isAr ? 'عرض' : 'View') }}"
+            data-sector="{{ $slide['sector'] ?? '' }}"
             data-proj-slides='@json([$slide])'>
       <div class="proj-card__thumb">
         @if($slide['thumbnail'])
@@ -153,8 +154,10 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
       $allPdfs   = $projSlides->every(fn($s) => preg_match('/\.pdf$/i', $s['lightboxSrc'] ?? ''));
     @endphp
 
+    @php $cardSector = $projSlides->first()['sector'] ?? ''; @endphp
     <button class="proj-card {{ $allPdfs ? 'proj-card--pdf' : '' }}" type="button"
             data-proj-name="{{ $projName }}"
+            data-sector="{{ $cardSector }}"
             data-proj-slides='@json($projSlides->values())'>
       <div class="proj-card__thumb">
         @if($cardThumb)
