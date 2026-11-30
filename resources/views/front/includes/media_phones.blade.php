@@ -102,7 +102,47 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
       </svg>
       <p>{{ $isAr ? 'لا يوجد محتوى بعد' : 'No content yet' }}</p>
     </div>
+
+  @elseif(in_array($key, ['vi', 'w']))
+    {{-- Visual Identity & Websites: direct items, no project grouping --}}
+    @foreach($toSlides($panelItems) as $slide)
+    @php
+      $isPdf = preg_match('/\.pdf$/i', $slide['lightboxSrc'] ?? '');
+      $isVid = $slide['mediaKind'] === 'video';
+    @endphp
+    <button class="proj-card {{ $isPdf ? 'proj-card--pdf' : '' }}" type="button"
+            data-proj-name="{{ $slide['lightboxTitle'] ?: ($isAr ? 'عرض' : 'View') }}"
+            data-proj-slides='@json([$slide])'>
+      <div class="proj-card__thumb">
+        @if($slide['thumbnail'])
+          <img src="{{ $slide['thumbnail'] }}" alt="{{ $slide['lightboxTitle'] }}" class="proj-card__img" loading="lazy">
+        @elseif($isPdf)
+          <div class="proj-card__pdf-ph">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span>PDF</span>
+          </div>
+        @else
+          <div class="proj-card__img-ph"></div>
+        @endif
+        @if($isVid)
+        <div class="proj-card__play">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        @endif
+      </div>
+      <div class="proj-card__info">
+        <p class="proj-card__name">{{ $slide['lightboxTitle'] ?: ($isAr ? 'عرض' : 'View') }}</p>
+      </div>
+    </button>
+    @endforeach
+
   @else
+    {{-- Videos / Images / Events / Exhibitions / Production: grouped by project --}}
     @foreach($projects as $projName => $projItems)
     @php
       $projSlides = $toSlides($projItems);
@@ -110,7 +150,7 @@ $visibleTabs = array_keys(array_filter($allPanels, fn($c, $k) => in_array($k, $a
 
       $cardThumb = $projSlides->first(fn($s) => $s['thumbnail'])['thumbnail'] ?? '';
       $hasVideo  = $projSlides->contains(fn($s) => $s['mediaKind'] === 'video');
-      $allPdfs   = $isVi || $projSlides->every(fn($s) => preg_match('/\.pdf$/i', $s['lightboxSrc'] ?? ''));
+      $allPdfs   = $projSlides->every(fn($s) => preg_match('/\.pdf$/i', $s['lightboxSrc'] ?? ''));
     @endphp
 
     <button class="proj-card {{ $allPdfs ? 'proj-card--pdf' : '' }}" type="button"

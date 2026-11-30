@@ -797,9 +797,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const title  = projCard.dataset.projName || '';
         if (!slides.length) return;
 
-        // Single PDF → open directly in new tab
-        if (slides.length === 1 && /\.pdf$/i.test(slides[0].lightboxSrc || '')) {
-          window.open(slides[0].lightboxSrc, '_blank');
+        // Single item — open directly (no vgrid popup)
+        if (slides.length === 1) {
+          if (/\.pdf$/i.test(slides[0].lightboxSrc || '')) {
+            window.open(slides[0].lightboxSrc, '_blank');
+          } else {
+            lbOpen([slideToFakePhone(slides[0])], 0);
+          }
           return;
         }
 
