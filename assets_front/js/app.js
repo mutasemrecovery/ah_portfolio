@@ -82,145 +82,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  /* ---- Phone carousel: cycles media through the phone cluster ---- */
-  const CAROUSEL_INTERVAL = 3200;
+  /* ---- Phone projects: show all, filter by sector / search ---- */
   let lbOpen = null; // assigned by lightbox IIFE below
 
   document.querySelectorAll('[data-panel]').forEach(panel => {
     const phones = [...panel.querySelectorAll('.phone')];
-    if (phones.length < 2) return;
-
-    const buildPhoneHtml = slide => {
-      let media = '';
-      if (slide.thumbnail) {
-        media = `<img src="${slide.thumbnail}" alt="${slide.projName || slide.lightboxTitle || ''}" class="phone-media">`;
-      } else if (slide.domain) {
-        media = `<div class="phone-media phone-site">` +
-          `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5">` +
-          `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>` +
-          `</svg><span class="phone-site__domain">${slide.domain}</span></div>`;
-      } else {
-        media = `<span class="ph ph--phone"></span>`;
-      }
-      let caption = '';
-      if (slide.projName || (slide.projSlides && slide.projSlides.length)) {
-        const count = slide.projSlides ? slide.projSlides.length : 0;
-        const countLabel = count > 1 ? `${count} ${isAr ? 'عنصر' : 'items'}` : '';
-        caption = `<div class="phone__caption">` +
-          (slide.projName ? `<span class="phone__proj-name">${slide.projName}</span>` : '') +
-          (countLabel    ? `<span class="phone__proj-count">${countLabel}</span>` : '') +
-          `</div>`;
-      }
-      return media + caption;
-    };
-
-    let slides;
-    if (panel.dataset.allSlides) {
-      try {
-        const all = JSON.parse(panel.dataset.allSlides);
-        if (all.length > 0) slides = all;
-      } catch (e) {}
-    }
-    if (!slides) {
-      const domSlides = phones.map(phone => ({
-        html:           phone.innerHTML,
-        href:           phone.dataset.href || '',
-        lightboxType:   phone.dataset.lightboxType || '',
-        lightboxSrc:    phone.dataset.lightboxSrc || '',
-        lightboxPoster: phone.dataset.lightboxPoster || '',
-        lightboxTitle:  phone.dataset.lightboxTitle || ''
-      }));
-      const real = domSlides.filter(s => s.lightboxSrc);
-      slides = real.length > 1 ? real : domSlides;
-    }
-
-    if (slides.length < 2) return;
-
-    const allServerSlides = slides.slice();
-    panel._slides = slides.slice(); // tracked for video grid
-    let idx = 0;
-    let timer = null;
-
-    const setDataset = (phone, slide) => {
-      ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle', 'projSlides', 'projName'].forEach(key => {
-        delete phone.dataset[key];
-      });
-      if (slide.projSlides && slide.projSlides.length) {
-        phone.dataset.projSlides = JSON.stringify(slide.projSlides);
-        phone.dataset.projName   = slide.projName || '';
-      } else {
-        ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle'].forEach(key => {
-          if (slide[key]) phone.dataset[key] = slide[key];
-        });
-      }
-    };
-
-    const rotatePhones = () => {
-      idx = (idx + 1) % slides.length;
-      phones.forEach((phone, i) => {
-        const slide = slides[(i + idx) % slides.length];
-        const media = phone.querySelector('.phone-media, .ph--phone');
-        if (media) media.style.opacity = '0';
-
-        setTimeout(() => {
-          phone.innerHTML = slide.html !== undefined ? slide.html : buildPhoneHtml(slide);
-          setDataset(phone, slide);
-          const nextMedia = phone.querySelector('.phone-media, .ph--phone');
-          if (nextMedia) {
-            nextMedia.style.opacity = '0';
-            requestAnimationFrame(() => { nextMedia.style.opacity = '1'; });
-          }
-          phone.querySelectorAll('video').forEach(video => {
-            video.muted = true;
-            video.play?.();
-          });
-        }, 340);
-      });
-    };
-
-    const start = () => { if (!timer) timer = setInterval(rotatePhones, CAROUSEL_INTERVAL); };
-    const stop  = () => { clearInterval(timer); timer = null; };
-
-    panel.addEventListener('mouseenter', stop);
-    panel.addEventListener('mouseleave', () => { if (panel.style.display !== 'none') start(); });
-    panel.addEventListener('phones:show', start);
-    panel.addEventListener('phones:hide', stop);
+    if (!phones.length) return;
 
     let panelSector = 'all';
     let panelSearch = '';
 
     const applyPanelFilter = () => {
-      stop();
       const q = panelSearch.toLowerCase().trim();
-      const filtered = allServerSlides.filter(s => {
-        const sectorMatch = panelSector === 'all' || !s.sector || s.sector === panelSector;
-        const titleMatch  = !q || (s.lightboxTitle || '').toLowerCase().includes(q);
-        return sectorMatch && titleMatch;
+      phones.forEach(phone => {
+        const pSector = phone.dataset.sector || '';
+        const pName   = (phone.dataset.projName || '').toLowerCase();
+        const sMatch  = panelSector === 'all' || !pSector || pSector === panelSector;
+        const qMatch  = !q || pName.includes(q);
+        phone.style.display = (sMatch && qMatch) ? '' : 'none';
       });
-      slides = filtered.length > 0 ? filtered : [];
-      panel._slides = slides.slice();
-      idx = 0;
-      if (slides.length === 0) {
-        phones.forEach(phone => {
-          phone.innerHTML = '<span class="ph ph--phone"></span>';
-          ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle', 'projSlides', 'projName'].forEach(k => delete phone.dataset[k]);
-        });
-        return;
-      }
-      phones.forEach((phone, i) => {
-        const slide = slides[i % slides.length];
-        phone.innerHTML = slide.html !== undefined ? slide.html : buildPhoneHtml(slide);
-        setDataset(phone, slide);
-        const m = phone.querySelector('.phone-media, .ph--phone');
-        if (m) { m.style.opacity = '0'; requestAnimationFrame(() => { m.style.opacity = '1'; }); }
-      });
-      if (slides.length > 1 && panel.style.display !== 'none') start();
     };
 
     panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; applyPanelFilter(); });
     panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; applyPanelFilter(); });
-
-    if (panel.style.display !== 'none') start();
   });
 
   /* ---- PDF Cards navigation (Visual Identity) ---- */

@@ -1139,22 +1139,31 @@ section {
 .showcase--odd .pdf-shelf__counter,
 .showcase + .showcase .pdf-shelf__counter { color: #e8eaff; }
 
-/* ── 9. PHONE MOCKUP CLUSTER
+/* ── 9. PHONE MOCKUP GRID
    ───────────────────────────────────────────────────────────── */
 .phones {
-  position: relative;
-  height: 420px;          /* fixed height so the grid cell is tall enough */
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 0 24px;
+  align-items: flex-start;
 }
 
 .phone {
-  position: absolute;
-  border-radius: 28px;
+  position: relative;
+  flex: 0 0 155px;
+  width: 155px;
+  height: 278px;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.45);
-  transition: transform 0.4s ease;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.phone:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.5);
 }
 
 /* Placeholder pattern when no image is set */
@@ -1198,68 +1207,6 @@ section {
   padding: 0 10px;
   text-align: center;
 }
-
-.phone[data-lightbox-src],
-.phone[data-href] {
-  cursor: pointer;
-}
-
-.phone[data-lightbox-src]:hover {
-  box-shadow: 0 24px 56px -10px rgba(0, 0, 0, 0.52);
-}
-
-/* ── Phone positions (a=far-left … e=far-right, c=center) ── */
-
-/* Center — largest, front */
-.phone--c {
-  width: 195px;
-  height: 350px;
-  z-index: 5;
-}
-
-/* Inner left */
-.phone--b {
-  width: 155px;
-  height: 280px;
-  left: 10%;
-  top: 38px;
-  z-index: 4;
-  transform: rotate(-6deg);
-}
-
-/* Inner right */
-.phone--d {
-  width: 155px;
-  height: 280px;
-  right: 10%;
-  top: 38px;
-  z-index: 4;
-  transform: rotate(6deg);
-}
-
-/* Outer left */
-.phone--a {
-  width: 120px;
-  height: 215px;
-  left: -1%;
-  top: 88px;
-  z-index: 3;
-  transform: rotate(-11deg);
-}
-
-/* Outer right */
-.phone--e {
-  width: 120px;
-  height: 215px;
-  right: -1%;
-  top: 88px;
-  z-index: 3;
-  transform: rotate(11deg);
-}
-
-/* Hover: inner phones lift slightly */
-.phones:hover .phone--b { transform: rotate(-9deg) translateY(-10px); }
-.phones:hover .phone--d { transform: rotate(9deg)  translateY(-10px); }
 
 /* Project caption inside phone frame */
 .phone__caption {
@@ -1495,15 +1442,6 @@ section {
   color: var(--navy);
   transform: translateY(-4px)
 }
-
-/* ============================================================
-   PHONE FLOAT ANIMATIONS (staggered)
-   ============================================================ */
-.phone--a { animation: float 6.0s 0.0s ease-in-out infinite; }
-.phone--b { animation: float 5.5s 0.4s ease-in-out infinite; }
-.phone--c { animation: float 6.5s 0.8s ease-in-out infinite; }
-.phone--d { animation: float 5.5s 0.2s ease-in-out infinite; }
-.phone--e { animation: float 6.0s 0.6s ease-in-out infinite; }
 
 /* ============================================================
    RTL SUPPORT
@@ -1875,14 +1813,10 @@ section {
   }
 
   .phones {
-    height: auto;
-    min-height: 360px;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 18px;
+    flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: visible;
-    padding: 22px 18px 34px;
+    padding: 16px 18px 24px;
     margin: 0;
     max-width: 100%;
     scroll-snap-type: x mandatory;
@@ -1895,28 +1829,11 @@ section {
     display: none
   }
 
-  .phone,
-  .phone--a,
-  .phone--b,
-  .phone--c,
-  .phone--d,
-  .phone--e {
-    position: relative;
-    inset: auto;
-    flex: 0 0 180px;
-    width: 180px;
-    height: 322px;
-    top: auto;
-    left: auto;
-    right: auto;
-    transform: none;
-    animation: none;
-    scroll-snap-align: center
-  }
-
-  .phones:hover .phone--b,
-  .phones:hover .phone--d {
-    transform: none
+  .phone {
+    flex: 0 0 155px;
+    width: 155px;
+    height: 278px;
+    scroll-snap-align: start
   }
 
   .cta {
@@ -1972,22 +1889,10 @@ section {
     height: 96px
   }
 
-  .phones {
-    min-height: 326px;
-    gap: 14px;
-    padding-inline: 16px;
-    margin-inline: 0
-  }
-
-  .phone,
-  .phone--a,
-  .phone--b,
-  .phone--c,
-  .phone--d,
-  .phone--e {
-    flex-basis: 162px;
-    width: 162px;
-    height: 290px
+  .phone {
+    flex: 0 0 140px;
+    width: 140px;
+    height: 252px
   }
 }
 

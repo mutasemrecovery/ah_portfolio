@@ -104,7 +104,6 @@ $visibleTabs = array_keys(array_filter(
     ARRAY_FILTER_USE_BOTH
 ));
 
-$phonePositions = ['a', 'b', 'c', 'd', 'e'];
 @endphp
 
 {{-- ══ Tabs bar ══ --}}
@@ -124,8 +123,7 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
   $panelSlides  = $buildPanelSlides($panelItems, $key)->values();
 @endphp
 
-<div class="phones" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif
-     @if($panelSlides->isNotEmpty()) data-all-slides='@json($panelSlides)' @endif>
+<div class="phones" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif>
 
   @if($panelItems->isEmpty())
   <div class="phones-empty">
@@ -137,29 +135,23 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
   </div>
 
   @else
-  @foreach($phonePositions as $pi => $pos)
-  @php
-    $pSlide  = $panelSlides->get($pi);
-    $pCount  = $pSlide ? count($pSlide['projSlides'] ?? []) : 0;
-  @endphp
-  <div class="phone phone--{{ $pos }}"
-       @if($pSlide)
-         data-proj-slides='@json($pSlide['projSlides'])'
-         data-proj-name="{{ $pSlide['projName'] }}"
-       @endif>
-    @if($pSlide && $pSlide['thumbnail'])
-      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] ?? '' }}" class="phone-media" loading="lazy">
+  @foreach($panelSlides as $pSlide)
+  @php $pCount = count($pSlide['projSlides'] ?? []); @endphp
+  <div class="phone"
+       data-sector="{{ $pSlide['sector'] }}"
+       data-proj-slides='@json($pSlide['projSlides'])'
+       data-proj-name="{{ $pSlide['projName'] }}">
+    @if($pSlide['thumbnail'])
+      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
     @else
       <span class="ph ph--phone"></span>
     @endif
-    @if($pSlide)
     <div class="phone__caption">
       <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
       @if($pCount > 1)
       <span class="phone__proj-count">{{ $pCount }} {{ $isAr ? 'عنصر' : 'items' }}</span>
       @endif
     </div>
-    @endif
   </div>
   @endforeach
   @endif
