@@ -91,16 +91,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phones.length < 2) return;
 
     const buildPhoneHtml = slide => {
+      let media = '';
       if (slide.thumbnail) {
-        return `<img src="${slide.thumbnail}" alt="${slide.lightboxTitle || ''}" class="phone-media">`;
-      }
-      if (slide.domain) {
-        return `<div class="phone-media phone-site">` +
+        media = `<img src="${slide.thumbnail}" alt="${slide.projName || slide.lightboxTitle || ''}" class="phone-media">`;
+      } else if (slide.domain) {
+        media = `<div class="phone-media phone-site">` +
           `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5">` +
           `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>` +
           `</svg><span class="phone-site__domain">${slide.domain}</span></div>`;
+      } else {
+        media = `<span class="ph ph--phone"></span>`;
       }
-      return `<span class="ph ph--phone"></span>`;
+      let caption = '';
+      if (slide.projName || (slide.projSlides && slide.projSlides.length)) {
+        const count = slide.projSlides ? slide.projSlides.length : 0;
+        const countLabel = count > 1 ? `${count} ${isAr ? 'عنصر' : 'items'}` : '';
+        caption = `<div class="phone__caption">` +
+          (slide.projName ? `<span class="phone__proj-name">${slide.projName}</span>` : '') +
+          (countLabel    ? `<span class="phone__proj-count">${countLabel}</span>` : '') +
+          `</div>`;
+      }
+      return media + caption;
     };
 
     let slides;
@@ -192,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (slides.length === 0) {
         phones.forEach(phone => {
           phone.innerHTML = '<span class="ph ph--phone"></span>';
-          ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle'].forEach(k => delete phone.dataset[k]);
+          ['href', 'lightboxType', 'lightboxSrc', 'lightboxPoster', 'lightboxTitle', 'projSlides', 'projName'].forEach(k => delete phone.dataset[k]);
         });
         return;
       }

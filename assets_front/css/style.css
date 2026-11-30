@@ -1261,6 +1261,35 @@ section {
 .phones:hover .phone--b { transform: rotate(-9deg) translateY(-10px); }
 .phones:hover .phone--d { transform: rotate(9deg)  translateY(-10px); }
 
+/* Project caption inside phone frame */
+.phone__caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 8px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .78));
+  text-align: center;
+  pointer-events: none;
+}
+.phone__proj-name {
+  display: block;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: "Montserrat", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .02em;
+}
+.phone__proj-count {
+  display: block;
+  color: rgba(255, 255, 255, .65);
+  font-size: 9px;
+  margin-top: 2px;
+}
+
 /* Empty state inside phone cluster */
 .phones-empty {
   display: flex;

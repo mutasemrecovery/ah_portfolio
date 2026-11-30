@@ -138,7 +138,10 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
 
   @else
   @foreach($phonePositions as $pi => $pos)
-  @php $pSlide = $panelSlides->get($pi); @endphp
+  @php
+    $pSlide  = $panelSlides->get($pi);
+    $pCount  = $pSlide ? count($pSlide['projSlides'] ?? []) : 0;
+  @endphp
   <div class="phone phone--{{ $pos }}"
        @if($pSlide)
          data-proj-slides='@json($pSlide['projSlides'])'
@@ -148,6 +151,14 @@ $phonePositions = ['a', 'b', 'c', 'd', 'e'];
       <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] ?? '' }}" class="phone-media" loading="lazy">
     @else
       <span class="ph ph--phone"></span>
+    @endif
+    @if($pSlide)
+    <div class="phone__caption">
+      <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
+      @if($pCount > 1)
+      <span class="phone__proj-count">{{ $pCount }} {{ $isAr ? 'عنصر' : 'items' }}</span>
+      @endif
+    </div>
     @endif
   </div>
   @endforeach
