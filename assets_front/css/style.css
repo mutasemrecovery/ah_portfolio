@@ -2190,14 +2190,14 @@ section {
 }
 
 .sector-filter__inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 12px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .sector-filter__label {
@@ -2210,8 +2210,25 @@ section {
   margin-inline-end: 4px;
 }
 
+.sector-filter__pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0;
+  position: relative;
+}
+
+.sector-filter__pills::-webkit-scrollbar { display: none; }
+
 .sector-pill {
-  padding: 7px 20px;
+  flex-shrink: 0;
+  padding: 7px 18px;
   border-radius: 100px;
   border: 1.5px solid rgba(255, 255, 255, .18);
   background: transparent;
@@ -2276,6 +2293,48 @@ section {
 
 .showcase--hidden {
   display: none !important;
+}
+
+/* ========================================
+   MEDIA SECTION  (Events / Exhibitions / Production)
+   ======================================== */
+.msection {
+  padding: 56px 0;
+  background: #05003c;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+.msection__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.msection__title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 24px;
+  position: relative;
+  padding-bottom: 14px;
+  letter-spacing: .01em;
+}
+
+.msection__title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 36px;
+  height: 3px;
+  background: var(--orange);
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .msection { padding: 40px 0; }
+  .msection__inner { padding: 0 20px; }
+  .msection__title { font-size: 18px; margin-bottom: 18px; }
 }
 
 /* ---- Showcase description (grid agencies) ---- */
@@ -2424,17 +2483,11 @@ section {
   .mgrid__label { font-size: 10px; padding: 4px 6px; }
 }
 
-/* ---- Sector filter — mobile horizontal scroll ---- */
+/* ---- Sector filter — mobile ---- */
 @media (max-width: 600px) {
-  .sector-filter__inner { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
-  .sector-filter__inner::-webkit-scrollbar { display: none; }
   .sector-filter__label { display: none; }
-  .sector-filter__pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .sector-filter__pills::-webkit-scrollbar { display: none; }
-  .sector-pill { flex-shrink: 0; }
-  .sector-search-wrap { flex-shrink: 0; }
-  .sector-search { width: 140px; }
-  .sector-search:focus { width: 160px; }
+  .sector-search { width: 130px; }
+  .sector-search:focus { width: 150px; }
 }
 
 /* reduced motion */

@@ -29,10 +29,17 @@
             <div class="col-md-4">
                 <label class="form-label">النوع <span class="text-danger">*</span></label>
                 <select name="type" class="form-control" required>
-                    <option value="video"   {{ old('type', $medium->type) == 'video'   ? 'selected' : '' }}>Video</option>
-                    <option value="image"   {{ old('type', $medium->type) == 'image'   ? 'selected' : '' }}>Image</option>
-                    <option value="visual_identity" {{ old('type', $medium->type) == 'visual_identity' ? 'selected' : '' }}>Visual Identity</option>
-                    <option value="website" {{ old('type', $medium->type) == 'website' ? 'selected' : '' }}>Website</option>
+                    <optgroup label="── أساسي ──">
+                        <option value="video"           {{ old('type', $medium->type) == 'video'           ? 'selected' : '' }}>Video</option>
+                        <option value="image"           {{ old('type', $medium->type) == 'image'           ? 'selected' : '' }}>Image</option>
+                        <option value="visual_identity" {{ old('type', $medium->type) == 'visual_identity' ? 'selected' : '' }}>Visual Identity</option>
+                        <option value="website"         {{ old('type', $medium->type) == 'website'         ? 'selected' : '' }}>Website</option>
+                    </optgroup>
+                    <optgroup label="── أقسام جديدة ──">
+                        <option value="events"       {{ old('type', $medium->type) == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
+                        <option value="exhibitions"  {{ old('type', $medium->type) == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
+                        <option value="production"   {{ old('type', $medium->type) == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
+                    </optgroup>
                 </select>
             </div>
             <div class="col-md-4">

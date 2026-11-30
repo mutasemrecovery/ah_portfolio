@@ -3,6 +3,18 @@ $sectorEnMap = isset($allSectors)
     ? $allSectors->pluck('name_en', 'name')->toArray()
     : [];
 
+// If a flat $mediaItems collection is passed, split into videos/images
+if (isset($mediaItems)) {
+    $videos = $mediaItems->filter(fn($m) =>
+        ($m->url && preg_match('/youtube\.com|youtu\.be/i', $m->url)) ||
+        ($m->file_path && preg_match('/\.(mp4|webm|mov|ogg|avi)$/i', $m->file_path))
+    );
+    $images = $mediaItems->filter(fn($m) =>
+        !($m->url && preg_match('/youtube\.com|youtu\.be/i', $m->url)) &&
+        $m->file_path && preg_match('/\.(jpg|jpeg|png|gif|webp)$/i', $m->file_path)
+    );
+}
+
 $mixedSlides = collect();
 
 foreach(($videos ?? collect()) as $v) {

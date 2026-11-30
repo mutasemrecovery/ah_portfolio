@@ -381,6 +381,7 @@ ul { list-style: none; }
 .pill-danger  { background: #fee2e2; color: #dc2626; }
 .pill-info    { background: rgba(36,36,100,.1); color: var(--primary); }
 .pill-neutral { background: var(--bg);  color: var(--muted); }
+.pill-purple  { background: #f3e8ff; color: #7c3aed; }
 
 /* ── Avatars ─────────────────────────────────────────────────── */
 .avatar {

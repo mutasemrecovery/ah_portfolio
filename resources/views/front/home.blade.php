@@ -288,6 +288,28 @@
     @endif
   </div>
 </section>
+
+{{-- Events / Exhibitions / Production sub-sections --}}
+@php
+$subTypes = [
+    'events'      => ['en' => 'Events',      'ar' => 'الفعاليات'],
+    'exhibitions' => ['en' => 'Exhibitions', 'ar' => 'المعارض'],
+    'production'  => ['en' => 'Production',  'ar' => 'الإنتاج'],
+];
+@endphp
+@foreach($subTypes as $typeKey => $typeNames)
+@php $typeMedia = ($agency->media ?? collect())->where('type', $typeKey)->where('is_active', true)->values(); @endphp
+@if($typeMedia->isNotEmpty())
+<section class="msection" id="{{ $agency->slug }}-{{ $typeKey }}"
+         data-agency-section data-agency-sectors="{{ $agencySectors }}">
+  <div class="msection__inner reveal">
+    <h2 class="msection__title">{{ $locale === 'ar' ? $typeNames['ar'] : $typeNames['en'] }}</h2>
+    @include('front.includes.media_grid', ['mediaItems' => $typeMedia, 'locale' => $locale])
+  </div>
+</section>
+@endif
+@endforeach
+
 @endforeach
 
 <!-- ================= CTA ================= -->

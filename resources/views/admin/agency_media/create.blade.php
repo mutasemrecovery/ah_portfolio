@@ -28,10 +28,17 @@
             <div class="col-md-4">
                 <label class="form-label">النوع <span class="text-danger">*</span></label>
                 <select name="type" id="media-type" class="form-control @error('type') is-invalid @enderror" required>
-                    <option value="video"            {{ old('type') == 'video'            ? 'selected' : '' }}>Video</option>
-                    <option value="image"            {{ old('type') == 'image'            ? 'selected' : '' }}>Image</option>
-                    <option value="visual_identity"  {{ old('type') == 'visual_identity'  ? 'selected' : '' }}>Visual Identity</option>
-                    <option value="website"          {{ old('type') == 'website'          ? 'selected' : '' }}>Website</option>
+                    <optgroup label="── أساسي ──">
+                        <option value="video"           {{ old('type') == 'video'           ? 'selected' : '' }}>Video</option>
+                        <option value="image"           {{ old('type') == 'image'           ? 'selected' : '' }}>Image</option>
+                        <option value="visual_identity" {{ old('type') == 'visual_identity' ? 'selected' : '' }}>Visual Identity</option>
+                        <option value="website"         {{ old('type') == 'website'         ? 'selected' : '' }}>Website</option>
+                    </optgroup>
+                    <optgroup label="── أقسام جديدة ──">
+                        <option value="events"       {{ old('type') == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
+                        <option value="exhibitions"  {{ old('type') == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
+                        <option value="production"   {{ old('type') == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
+                    </optgroup>
                 </select>
                 @error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
@@ -109,20 +116,28 @@
     const urlHintEl  = document.getElementById('url-hint');
     const urlEl      = document.getElementById('media-url');
 
+    const mixed = { accept: 'image/*,video/*,.jpg,.jpeg,.png,.gif,.mp4,.webm', label: 'صور / فيديوهات', hint: 'JPG, PNG, GIF, MP4, WEBM — Max 20MB لكل ملف', show: true };
+
     // file section config
     const fileCfg = {
         video:           { show: false },
         image:           { accept: 'image/*,.jpg,.jpeg,.png,.gif', label: 'صور',       hint: 'JPG, PNG, GIF — Max 20MB لكل ملف', show: true },
         visual_identity: { accept: '.pdf,application/pdf',         label: 'ملفات PDF', hint: 'PDF فقط — Max 20MB لكل ملف',       show: true },
         website:         { show: false },
+        events:          mixed,
+        exhibitions:     mixed,
+        production:      mixed,
     };
 
     // url section config
     const urlCfg = {
-        video:           { show: true,  label: 'رابط يوتيوب',     hint: 'الصق رابط الفيديو من يوتيوب — مثال: https://youtu.be/xxxxx', required: true  },
-        image:           { show: false, label: 'URL', hint: '', required: false },
-        visual_identity: { show: false, label: 'URL', hint: '', required: false },
-        website:         { show: true,  label: 'رابط الموقع',      hint: 'https://example.com',                                          required: true  },
+        video:           { show: true,  label: 'رابط يوتيوب',            hint: 'الصق رابط الفيديو من يوتيوب — مثال: https://youtu.be/xxxxx', required: true  },
+        image:           { show: false, label: 'URL',              hint: '', required: false },
+        visual_identity: { show: false, label: 'URL',              hint: '', required: false },
+        website:         { show: true,  label: 'رابط الموقع',      hint: 'https://example.com', required: true  },
+        events:          { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        exhibitions:     { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        production:      { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
     };
 
     typeEl.addEventListener('change', function () {
