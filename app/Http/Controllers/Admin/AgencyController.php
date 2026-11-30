@@ -32,11 +32,13 @@ class AgencyController extends Controller
             'heading_ar'     => 'nullable|string|max:300',
             'logo'           => 'nullable|image|max:2048',
             'sort_order'     => 'nullable|integer|min:0',
+            'layout'         => 'nullable|in:phones,grid',
         ]);
 
-        $data = $request->only(['name_en', 'name_ar', 'description_en', 'description_ar', 'heading_en', 'heading_ar', 'sort_order']);
+        $data = $request->only(['name_en', 'name_ar', 'description_en', 'description_ar', 'heading_en', 'heading_ar', 'sort_order', 'layout']);
         $data['slug']      = Str::slug($request->name_en);
         $data['is_active'] = $request->boolean('is_active', true);
+        $data['layout']    = $request->input('layout', 'phones');
 
         if ($request->hasFile('logo')) {
             $data['logo'] = 'uploads/agencies/' . uploadImage('uploads/agencies', $request->file('logo'));
@@ -64,11 +66,13 @@ class AgencyController extends Controller
             'heading_ar'     => 'nullable|string|max:300',
             'logo'           => 'nullable|image|max:2048',
             'sort_order'     => 'nullable|integer|min:0',
+            'layout'         => 'nullable|in:phones,grid',
         ]);
 
-        $data = $request->only(['name_en', 'name_ar', 'description_en', 'description_ar', 'heading_en', 'heading_ar', 'sort_order']);
+        $data = $request->only(['name_en', 'name_ar', 'description_en', 'description_ar', 'heading_en', 'heading_ar', 'sort_order', 'layout']);
         $data['slug']      = Str::slug($request->name_en);
         $data['is_active'] = $request->boolean('is_active', true);
+        $data['layout']    = $request->input('layout', 'phones');
 
         if ($request->hasFile('logo')) {
             $data['logo'] = 'uploads/agencies/' . uploadImage('uploads/agencies', $request->file('logo'));

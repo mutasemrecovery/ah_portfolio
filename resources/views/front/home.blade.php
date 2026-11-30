@@ -213,7 +213,9 @@
   </div>
   @endif
 
-  <div class="showcase__inner">
+  @php $isGrid = ($agency->layout ?? 'phones') === 'grid'; @endphp
+
+  <div class="showcase__inner {{ $isGrid ? 'showcase__inner--grid' : '' }}">
     @if($isEven)
     {{-- Even: content left, media right --}}
     <div class="showcase__left reveal">
@@ -228,21 +230,35 @@
         {{ $agency->{'heading_' . $locale} ?? $agency->heading_en ?? $agency->{'name_' . $locale} }}
       </h3>
 
+      @if($agency->{'description_' . $locale} ?? $agency->description_en)
+        <p class="showcase__desc">{{ $agency->{'description_' . $locale} ?? $agency->description_en }}</p>
+      @endif
+
+      @if($agency->services->isNotEmpty())
       <ul class="tick">
         @foreach($agency->services as $service)
           <li>{{ $service->{'title_' . $locale} ?? $service->title_en }}</li>
         @endforeach
       </ul>
+      @endif
     </div>
 
     <div class="showcase__right reveal">
-      @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+      @if($isGrid)
+        @include('front.includes.media_grid', compact('videos','images','locale'))
+      @else
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+      @endif
     </div>
 
     @else
     {{-- Odd: media left, content right --}}
     <div class="showcase__right reveal">
-      @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+      @if($isGrid)
+        @include('front.includes.media_grid', compact('videos','images','locale'))
+      @else
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','locale'))
+      @endif
     </div>
 
     <div class="showcase__left showcase__left--right reveal">
@@ -257,11 +273,17 @@
         {{ $agency->{'heading_' . $locale} ?? $agency->heading_en ?? $agency->{'name_' . $locale} }}
       </h3>
 
+      @if($agency->{'description_' . $locale} ?? $agency->description_en)
+        <p class="showcase__desc">{{ $agency->{'description_' . $locale} ?? $agency->description_en }}</p>
+      @endif
+
+      @if($agency->services->isNotEmpty())
       <ul class="tick tick--light">
         @foreach($agency->services as $service)
           <li>{{ $service->{'title_' . $locale} ?? $service->title_en }}</li>
         @endforeach
       </ul>
+      @endif
     </div>
     @endif
   </div>

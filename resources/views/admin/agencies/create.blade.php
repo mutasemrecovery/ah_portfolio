@@ -93,6 +93,13 @@
                         @error('logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-3">
+                        <label class="form-label">طريقة العرض</label>
+                        <select name="layout" class="form-control">
+                            <option value="phones" {{ old('layout') == 'phones' ? 'selected' : '' }}>Phones (افتراضي)</option>
+                            <option value="grid"   {{ old('layout') == 'grid'   ? 'selected' : '' }}>Media Grid (شبكة صور وفيديوهات)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
                         <label class="form-label">الترتيب</label>
                         <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" class="form-control" min="0">
                     </div>

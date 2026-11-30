@@ -109,6 +109,13 @@
                         <small class="text-muted">اترك فارغاً للإبقاء على الشعار الحالي</small>
                     </div>
                     <div class="col-md-3">
+                        <label class="form-label">طريقة العرض</label>
+                        <select name="layout" class="form-control">
+                            <option value="phones" {{ old('layout', $agency->layout ?? 'phones') == 'phones' ? 'selected' : '' }}>Phones (افتراضي)</option>
+                            <option value="grid"   {{ old('layout', $agency->layout ?? 'phones') == 'grid'   ? 'selected' : '' }}>Media Grid (شبكة صور وفيديوهات)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
                         <label class="form-label">الترتيب</label>
                         <input type="number" name="sort_order" value="{{ old('sort_order', $agency->sort_order) }}" class="form-control" min="0">
                     </div>

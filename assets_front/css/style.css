@@ -2278,6 +2278,165 @@ section {
   display: none !important;
 }
 
+/* ---- Showcase description (grid agencies) ---- */
+.showcase__desc {
+  color: rgba(255, 255, 255, .72);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+/* ---- Showcase inner — grid variant (wider right column) ---- */
+.showcase__inner--grid {
+  grid-template-columns: 1fr 1.6fr;
+  align-items: start;
+  gap: 48px;
+}
+
+@media (max-width: 900px) {
+  .showcase__inner--grid { grid-template-columns: 1fr; }
+}
+
+/* ========================================
+   MEDIA GRID  (Events / Exhibitions / Production)
+   ======================================== */
+.mgrid { width: 100%; }
+
+.mgrid__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mgrid__card {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .05);
+  transition: transform .22s, box-shadow .22s;
+}
+
+.mgrid__card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.4); }
+.mgrid__card:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+.mgrid__thumb-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .04);
+}
+
+.mgrid__thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s;
+}
+
+.mgrid__card:hover .mgrid__thumb { transform: scale(1.06); }
+
+.mgrid__thumb-ph {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, .06);
+}
+
+.mgrid__play-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* Video: always visible badge */
+.mgrid__card--video .mgrid__play-badge {
+  background: rgba(0, 0, 0, .38);
+}
+
+.mgrid__card--video:hover .mgrid__play-badge { background: rgba(0,0,0,.52); }
+
+/* Image: fade in on hover */
+.mgrid__card:not(.mgrid__card--video) .mgrid__play-badge {
+  opacity: 0;
+  background: rgba(0, 0, 0, .35);
+  transition: opacity .2s;
+}
+
+.mgrid__card:not(.mgrid__card--video):hover .mgrid__play-badge { opacity: 1; }
+
+.mgrid__play-badge svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+
+.mgrid__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 8px 6px;
+  color: rgba(255, 255, 255, .65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.mgrid__view-all {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  margin-top: 12px;
+  padding: 10px 0;
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .6);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  transition: border-color .2s, color .2s;
+}
+
+.mgrid__view-all:hover { border-color: var(--orange); color: var(--orange); }
+
+.mgrid__view-all-count { opacity: .7; margin-inline-start: 4px; }
+
+.mgrid__empty-ph {
+  text-align: center;
+  color: rgba(255, 255, 255, .3);
+  padding: 48px 20px;
+  font-size: 14px;
+}
+
+.mgrid__empty-ph svg { display: block; margin: 0 auto 12px; }
+
+@media (max-width: 768px) {
+  .mgrid__cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+@media (max-width: 480px) {
+  .mgrid__cards { gap: 6px; }
+  .mgrid__label { font-size: 10px; padding: 4px 6px; }
+}
+
+/* ---- Sector filter — mobile horizontal scroll ---- */
+@media (max-width: 600px) {
+  .sector-filter__inner { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+  .sector-filter__inner::-webkit-scrollbar { display: none; }
+  .sector-filter__label { display: none; }
+  .sector-filter__pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sector-filter__pills::-webkit-scrollbar { display: none; }
+  .sector-pill { flex-shrink: 0; }
+  .sector-search-wrap { flex-shrink: 0; }
+  .sector-search { width: 140px; }
+  .sector-search:focus { width: 160px; }
+}
+
 /* reduced motion */
 @media (prefers-reduced-motion:reduce) {
   * {

@@ -13,7 +13,7 @@ class Agency extends Model
         'name_en', 'name_ar', 'slug', 'logo',
         'description_en', 'description_ar',
         'heading_en', 'heading_ar',
-        'sort_order', 'is_active',
+        'sort_order', 'is_active', 'layout',
     ];
 
     protected $casts = ['is_active' => 'boolean'];
