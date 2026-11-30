@@ -2190,14 +2190,14 @@ section {
 }
 
 .sector-filter__inner {
-  max-width: 1200px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: nowrap;
-  min-width: 0;
+  justify-content: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
 }
 
 .sector-filter__label {
@@ -2213,21 +2213,12 @@ section {
 .sector-filter__pills {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  flex-wrap: nowrap;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 0;
-  position: relative;
+  flex-wrap: wrap;
 }
 
-.sector-filter__pills::-webkit-scrollbar { display: none; }
-
 .sector-pill {
-  flex-shrink: 0;
   padding: 7px 18px;
   border-radius: 100px;
   border: 1.5px solid rgba(255, 255, 255, .18);
@@ -2488,6 +2479,7 @@ section {
   .sector-filter__label { display: none; }
   .sector-search { width: 130px; }
   .sector-search:focus { width: 150px; }
+  .sector-pill { font-size: 12px; padding: 6px 14px; }
 }
 
 /* reduced motion */
