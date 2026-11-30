@@ -2337,7 +2337,15 @@ section {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 4px 0;
+  max-height: 480px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 172, 67, .6) rgba(255, 255, 255, .06);
 }
+
+.proj-panel::-webkit-scrollbar { width: 5px; }
+.proj-panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, .06); border-radius: 4px; }
+.proj-panel::-webkit-scrollbar-thumb { background: rgba(251, 172, 67, .6); border-radius: 4px; }
 
 .proj-card {
   all: unset;
