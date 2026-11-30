@@ -190,10 +190,7 @@
   $videos          = ($agency->media ?? collect())->where('type', 'video')->values();
   $images          = ($agency->media ?? collect())->where('type', 'image')->values();
   $websites        = ($agency->media ?? collect())->where('type', 'website')->values();
-  $visualIdentities = $agencies
-      ->flatMap(fn($itemAgency) => ($itemAgency->media ?? collect())->where('type', 'visual_identity'))
-      ->sortBy('sort_order')
-      ->values();
+  $visualIdentities = ($agency->media ?? collect())->where('type', 'visual_identity')->sortBy('sort_order')->values();
   $eventsMedia     = ($agency->media ?? collect())->where('type', 'events')->where('is_active', true)->values();
   $exhibitionMedia = ($agency->media ?? collect())->where('type', 'exhibitions')->where('is_active', true)->values();
   $productionMedia = ($agency->media ?? collect())->where('type', 'production')->where('is_active', true)->values();
