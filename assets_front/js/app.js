@@ -138,13 +138,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateNav = () => {
       const sl  = Math.round(phonesEl.scrollLeft);
       const max = phonesEl.scrollWidth - phonesEl.clientWidth;
-      prevBtn.disabled = sl <= 2;
-      nextBtn.disabled = sl >= max - 2;
+      const atStart = sl <= 2;
+      const atEnd   = sl >= max - 2;
+      prevBtn.disabled = atStart;
+      nextBtn.disabled = atEnd;
+      wrap.classList.toggle('is-start', atStart);
+      wrap.classList.toggle('is-end',   atEnd);
     };
 
     prevBtn.addEventListener('click', () => phonesEl.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
     nextBtn.addEventListener('click', () => phonesEl.scrollBy({ left:  scrollStep(), behavior: 'smooth' }));
     phonesEl.addEventListener('scroll', updateNav, { passive: true });
+
+    /* mouse-wheel → horizontal scroll (for laptop users without touch) */
+    phonesEl.addEventListener('wheel', e => {
+      if (e.deltaY === 0) return;
+      e.preventDefault();
+      phonesEl.scrollLeft += e.deltaY * 1.2;
+    }, { passive: false });
+
     updateNav();
   });
 

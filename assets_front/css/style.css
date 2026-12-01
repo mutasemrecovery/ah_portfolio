@@ -1191,9 +1191,51 @@ section {
 .phones-btn--next { right: 6px; }
 .phones-btn:disabled { opacity: 0.2; pointer-events: none; }
 
-/* odd showcase: white bg on dark panel → navy buttons */
+/* odd showcase: white bg on dark panel → semi-transparent buttons */
 .showcase--odd .phones-btn,
-.showcase--experts .phones-btn { background: rgba(255,255,255,.12); color: #fff; }
+.showcase--experts .phones-btn { background: rgba(255,255,255,.15); color: #fff; }
+
+/* ── fade-edge indicators (show there's more to scroll) ── */
+.phones-wrap::before,
+.phones-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 64px;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+/* even / recovery background = #c8d4ff */
+.showcase--even .phones-wrap::before,
+.showcase--recovery .phones-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, #c8d4ff 10%, transparent);
+}
+.showcase--even .phones-wrap::after,
+.showcase--recovery .phones-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, #c8d4ff 10%, transparent);
+}
+
+/* odd / experts background = #070048 */
+.showcase + .showcase .phones-wrap::before,
+.showcase--odd .phones-wrap::before,
+.showcase--experts .phones-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, #070048 10%, transparent);
+}
+.showcase + .showcase .phones-wrap::after,
+.showcase--odd .phones-wrap::after,
+.showcase--experts .phones-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, #070048 10%, transparent);
+}
+
+/* hide the edge that has nothing left to scroll */
+.phones-wrap.is-start::before { opacity: 0; }
+.phones-wrap.is-end::after    { opacity: 0; }
 
 .phone {
   position: relative;
