@@ -137,6 +137,47 @@ $visibleTabs = array_keys(array_filter(
   @else
   @foreach($panelSlides as $pSlide)
   @php $pCount = count($pSlide['projSlides'] ?? []); @endphp
+
+  @if($key === 'vi')
+  {{-- ── Visual Identity: document / PDF card ── --}}
+  <div class="phone vi-card"
+       data-sector="{{ $pSlide['sector'] }}"
+       data-proj-slides='@json($pSlide['projSlides'])'
+       data-proj-name="{{ $pSlide['projName'] }}">
+    @if($pSlide['thumbnail'])
+      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
+    @else
+      <span class="ph ph--phone"></span>
+    @endif
+    <div class="phone__caption">
+      <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
+    </div>
+  </div>
+
+  @elseif($key === 'w')
+  {{-- ── Websites: browser window card ── --}}
+  @php
+    $wSrc    = $pSlide['projSlides'][0]['lightboxSrc'] ?? '';
+    $wParsed = $wSrc ? parse_url($wSrc) : [];
+    $wDomain = preg_replace('/^www\./i', '', $wParsed['host'] ?? '') ?: $pSlide['projName'];
+  @endphp
+  <div class="phone web-card"
+       data-sector="{{ $pSlide['sector'] }}"
+       data-proj-slides='@json($pSlide['projSlides'])'
+       data-proj-name="{{ $pSlide['projName'] }}">
+    <div class="web-chrome">
+      <span class="web-chrome__dots"></span>
+      <span class="web-chrome__url">{{ $wDomain }}</span>
+    </div>
+    @if($pSlide['thumbnail'])
+      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
+    @else
+      <span class="ph ph--phone" style="flex:1"></span>
+    @endif
+  </div>
+
+  @else
+  {{-- ── Default: phone frame card ── --}}
   <div class="phone"
        data-sector="{{ $pSlide['sector'] }}"
        data-proj-slides='@json($pSlide['projSlides'])'
@@ -153,6 +194,8 @@ $visibleTabs = array_keys(array_filter(
       @endif
     </div>
   </div>
+  @endif
+
   @endforeach
   @endif
 

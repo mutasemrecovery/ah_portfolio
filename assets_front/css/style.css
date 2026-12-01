@@ -1340,6 +1340,93 @@ section {
 .showcase--even .phones-empty,
 .showcase--recovery .phones-empty { color: rgba(7, 0, 72, .35); }
 
+/* ── Visual Identity card — document / PDF style ── */
+.vi-card {
+  width: 155px;
+  height: 220px;           /* A4-ish portrait proportion */
+  background: #fff;
+  border-radius: 6px !important;
+  box-shadow: 3px 4px 0 rgba(0,0,0,.07), 0 10px 28px rgba(0,0,0,.14) !important;
+}
+
+/* folded top-right corner */
+.vi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 22px; height: 22px;
+  background: linear-gradient(225deg, #c8d4ff 50%, transparent 50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vi-card:hover {
+  box-shadow: 4px 6px 0 rgba(0,0,0,.09), 0 16px 36px rgba(0,0,0,.2) !important;
+}
+
+.vi-card .phone__caption {
+  background: linear-gradient(transparent, rgba(0,0,0,.55));
+}
+
+/* ── Website card — browser window style ── */
+.web-card {
+  flex: 0 0 230px !important;
+  width: 230px !important;
+  height: 162px !important;  /* 16:11 landscape */
+  border-radius: 8px !important;
+  display: flex;
+  flex-direction: column;
+  background: #f0f3ff;
+}
+
+.web-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #dde3ff;
+  border-radius: 8px 8px 0 0;
+  flex-shrink: 0;
+}
+
+/* 3 traffic-light dots via box-shadow on a single element */
+.web-chrome__dots {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 11px 0 0 #febc2e, 22px 0 0 #28c840;
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.web-chrome__url {
+  flex: 1;
+  font-size: 9px;
+  font-family: monospace;
+  background: rgba(255,255,255,.75);
+  border-radius: 20px;
+  padding: 2px 8px;
+  color: #555;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.web-card .phone-media {
+  flex: 1;
+  height: 0;             /* flex child: fills remaining height */
+  min-height: 0;
+  border-radius: 0 0 8px 8px;
+  object-fit: cover;
+}
+
+.web-card .ph--phone {
+  flex: 1;
+  border-radius: 0 0 8px 8px;
+}
+
 /* Play button overlay on center phone */
 .play::after {
   content: "";
