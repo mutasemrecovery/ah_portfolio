@@ -157,7 +157,10 @@ document.addEventListener('DOMContentLoaded', () => {
       phonesEl.scrollLeft += e.deltaY * 1.2;
     }, { passive: false });
 
-    updateNav();
+    /* defer initial check until after browser lays out the new DOM */
+    requestAnimationFrame(updateNav);
+    /* re-check whenever this panel becomes visible (tab switch) */
+    panel.addEventListener('phones:show', () => requestAnimationFrame(updateNav));
   });
 
   /* ---- PDF Cards navigation (Visual Identity) ---- */
