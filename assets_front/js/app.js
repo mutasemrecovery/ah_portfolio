@@ -108,9 +108,8 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; applyPanelFilter(); });
     panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; applyPanelFilter(); });
 
-    /* slider nav — grid layout: [prevBtn][phones-wrap][nextBtn] */
-    const phonesEl = panel.querySelector('.phones');
-    if (!phonesEl) return;
+    /* slider nav — panel itself IS the .phones div */
+    const phonesEl = panel;
 
     /* outer = grid container (buttons visible, no clip) */
     const outer = document.createElement('div');
@@ -138,6 +137,11 @@ document.addEventListener('DOMContentLoaded', () => {
     outer.appendChild(prevBtn);
     outer.appendChild(wrap);
     outer.appendChild(nextBtn);
+
+    /* keep outer visibility in sync with panel (tab switching hides panel) */
+    outer.style.display = phonesEl.style.display;
+    panel.addEventListener('phones:show', () => { outer.style.display = ''; });
+    panel.addEventListener('phones:hide', () => { outer.style.display = 'none'; });
 
     const scrollStep = () => {
       const p = phonesEl.querySelector('.phone:not([style*="display: none"])');
