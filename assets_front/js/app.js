@@ -82,13 +82,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  /* ---- Phone projects: show all, filter by sector / search ---- */
+  /* ---- Phone projects: show all, filter by sector / search, slider nav ---- */
   let lbOpen = null; // assigned by lightbox IIFE below
 
   document.querySelectorAll('[data-panel]').forEach(panel => {
     const phones = [...panel.querySelectorAll('.phone')];
     if (!phones.length) return;
 
+    /* sector / search filter */
     let panelSector = 'all';
     let panelSearch = '';
 
@@ -101,10 +102,50 @@ document.addEventListener('DOMContentLoaded', () => {
         const qMatch  = !q || pName.includes(q);
         phone.style.display = (sMatch && qMatch) ? '' : 'none';
       });
+      updateNav();
     };
 
     panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; applyPanelFilter(); });
     panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; applyPanelFilter(); });
+
+    /* slider nav (injected so it works without blade changes) */
+    const phonesEl = panel.querySelector('.phones');
+    if (!phonesEl) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'phones-wrap';
+    phonesEl.parentNode.insertBefore(wrap, phonesEl);
+    wrap.appendChild(phonesEl);
+
+    const mkBtn = (cls, label, arrow) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `phones-btn ${cls}`;
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="${arrow}"/></svg>`;
+      wrap.appendChild(btn);
+      return btn;
+    };
+
+    const prevBtn = mkBtn('phones-btn--prev', isAr ? 'التالي'  : 'Previous', '9 18 15 12 9 6');
+    const nextBtn = mkBtn('phones-btn--next', isAr ? 'السابق' : 'Next',     '15 18 9 12 15 6');
+
+    const scrollStep = () => {
+      const p = phonesEl.querySelector('.phone:not([style*="display: none"])');
+      return p ? (p.offsetWidth + 16) * 3 : 500;
+    };
+
+    const updateNav = () => {
+      const sl  = Math.round(phonesEl.scrollLeft);
+      const max = phonesEl.scrollWidth - phonesEl.clientWidth;
+      prevBtn.disabled = sl <= 2;
+      nextBtn.disabled = sl >= max - 2;
+    };
+
+    prevBtn.addEventListener('click', () => phonesEl.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
+    nextBtn.addEventListener('click', () => phonesEl.scrollBy({ left:  scrollStep(), behavior: 'smooth' }));
+    phonesEl.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
   });
 
   /* ---- PDF Cards navigation (Visual Identity) ---- */

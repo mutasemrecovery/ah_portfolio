@@ -1139,15 +1139,57 @@ section {
 .showcase--odd .pdf-shelf__counter,
 .showcase + .showcase .pdf-shelf__counter { color: #e8eaff; }
 
-/* ── 9. PHONE MOCKUP GRID
+/* ── 9. PHONE MOCKUP SLIDER
    ───────────────────────────────────────────────────────────── */
+.phones-wrap {
+  position: relative;
+}
+
 .phones {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 16px;
   padding: 12px 0 24px;
   align-items: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
 }
+
+.phones::-webkit-scrollbar { display: none; }
+
+.phones-btn {
+  position: absolute;
+  top: calc(50% - 12px);
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.phones-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+}
+
+.phones-btn--prev { left: -20px; }
+.phones-btn--next { right: -20px; }
+.phones-btn:disabled { opacity: 0.25; pointer-events: none; }
+
+/* odd showcase: white bg on dark panel → navy buttons */
+.showcase--odd .phones-btn,
+.showcase--experts .phones-btn { background: rgba(255,255,255,.12); color: #fff; }
 
 .phone {
   position: relative;
@@ -1158,6 +1200,7 @@ section {
   overflow: hidden;
   box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
   cursor: pointer;
+  scroll-snap-align: start;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -1813,27 +1856,13 @@ section {
   }
 
   .phones {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: visible;
-    padding: 16px 18px 24px;
-    margin: 0;
-    max-width: 100%;
-    scroll-snap-type: x mandatory;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none
+    padding: 12px 16px 20px
   }
 
-  .phones::-webkit-scrollbar {
+  .phones-btn {
     display: none
-  }
-
-  .phone {
-    flex: 0 0 155px;
-    width: 155px;
-    height: 278px;
-    scroll-snap-align: start
   }
 
   .cta {
