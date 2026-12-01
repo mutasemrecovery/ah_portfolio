@@ -147,11 +147,23 @@ $visibleTabs = array_keys(array_filter(
     @if($pSlide['thumbnail'])
       <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
     @else
-      <span class="ph ph--phone"></span>
+      <div class="vi-placeholder">
+        <svg width="52" height="64" viewBox="0 0 52 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 2h34l14 14v46H2z" fill="#fff" stroke="#c0cafe" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M36 2l14 14H36z" fill="#dde3ff" stroke="#c0cafe" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="10" y1="24" x2="32" y2="24" stroke="#c8d0ee" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="10" y1="29" x2="28" y2="29" stroke="#c8d0ee" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="8" y="36" width="26" height="16" rx="3" fill="#e53e3e"/>
+          <text x="21" y="48" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="Arial,sans-serif">PDF</text>
+        </svg>
+        <span class="vi-placeholder__label">{{ $pSlide['projName'] }}</span>
+      </div>
     @endif
+    @if($pSlide['thumbnail'])
     <div class="phone__caption">
       <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
     </div>
+    @endif
   </div>
 
   @elseif($key === 'w')
@@ -172,7 +184,13 @@ $visibleTabs = array_keys(array_filter(
     @if($pSlide['thumbnail'])
       <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
     @else
-      <span class="ph ph--phone" style="flex:1"></span>
+      <div class="web-placeholder">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b8c4e8" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+        </svg>
+        <span class="web-placeholder__label">{{ $wDomain }}</span>
+      </div>
     @endif
   </div>
 

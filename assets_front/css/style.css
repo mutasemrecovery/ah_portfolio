@@ -1427,6 +1427,55 @@ section {
   border-radius: 0 0 8px 8px;
 }
 
+/* VI placeholder — centered PDF icon */
+.vi-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f5f7ff;
+  padding: 16px;
+}
+
+.vi-placeholder__label {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(7, 0, 72, .4);
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+}
+
+/* Web placeholder — centered globe icon */
+.web-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f5f7ff;
+  border-radius: 0 0 8px 8px;
+  padding: 12px;
+}
+
+.web-placeholder__label {
+  font-size: 9px;
+  font-family: monospace;
+  color: rgba(7, 0, 72, .4);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
 /* Play button overlay on center phone */
 .play::after {
   content: "";

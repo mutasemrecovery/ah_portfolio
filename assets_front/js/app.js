@@ -768,6 +768,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const title  = projCard.dataset.projName || '';
         if (!slides.length) return;
 
+        // Website cards → always open URL in new tab
+        if (projCard.classList.contains('web-card')) {
+          const url = slides[0]?.lightboxSrc || '';
+          if (url) window.open(url, '_blank', 'noopener');
+          return;
+        }
+
         // Single item — open directly (no vgrid popup)
         if (slides.length === 1) {
           if (/\.pdf$/i.test(slides[0].lightboxSrc || '')) {
