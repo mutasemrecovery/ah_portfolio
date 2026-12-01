@@ -108,13 +108,18 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; applyPanelFilter(); });
     panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; applyPanelFilter(); });
 
-    /* slider nav (injected so it works without blade changes) */
+    /* slider nav — grid layout: [prevBtn][phones-wrap][nextBtn] */
     const phonesEl = panel.querySelector('.phones');
     if (!phonesEl) return;
 
+    /* outer = grid container (buttons visible, no clip) */
+    const outer = document.createElement('div');
+    outer.className = 'phones-outer';
+    phonesEl.parentNode.insertBefore(outer, phonesEl);
+
+    /* wrap = overflow:hidden clip layer */
     const wrap = document.createElement('div');
     wrap.className = 'phones-wrap';
-    phonesEl.parentNode.insertBefore(wrap, phonesEl);
     wrap.appendChild(phonesEl);
 
     const mkBtn = (cls, label, arrow) => {
@@ -123,12 +128,16 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.className = `phones-btn ${cls}`;
       btn.setAttribute('aria-label', label);
       btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="${arrow}"/></svg>`;
-      wrap.appendChild(btn);
       return btn;
     };
 
-    const prevBtn = mkBtn('phones-btn--prev', isAr ? 'التالي'  : 'Previous', '9 18 15 12 9 6');
-    const nextBtn = mkBtn('phones-btn--next', isAr ? 'السابق' : 'Next',     '15 18 9 12 15 6');
+    const prevBtn = mkBtn('phones-btn--prev', isAr ? 'التالي'  : 'Previous', '15 18 9 12 15 6');
+    const nextBtn = mkBtn('phones-btn--next', isAr ? 'السابق' : 'Next',     '9 18 15 12 9 6');
+
+    /* grid order: prev | wrap | next */
+    outer.appendChild(prevBtn);
+    outer.appendChild(wrap);
+    outer.appendChild(nextBtn);
 
     const scrollStep = () => {
       const p = phonesEl.querySelector('.phone:not([style*="display: none"])');

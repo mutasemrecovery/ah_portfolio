@@ -1143,9 +1143,20 @@ section {
 
 /* ── 9. PHONE MOCKUP SLIDER
    ───────────────────────────────────────────────────────────── */
+
+/* outer: grid row — [prev-btn] [phones-wrap] [next-btn] */
+.phones-outer {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 4px;
+}
+
+/* inner: clips the horizontally-scrolling phones */
 .phones-wrap {
-  position: relative;
-  overflow: hidden;        /* clips the scrolling phones */
+  overflow: hidden;
+  position: relative; /* for fade-edge pseudo-elements */
+  min-width: 0;
 }
 
 .phones {
@@ -1162,10 +1173,9 @@ section {
 
 .phones::-webkit-scrollbar { display: none; }
 
+/* nav buttons — normal flow grid items, no absolute positioning */
 .phones-btn {
-  position: absolute;
-  top: calc(50% - 12px);
-  transform: translateY(-50%);
+  justify-self: center;
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -1173,41 +1183,33 @@ section {
   background: #fff;
   color: var(--navy);
   cursor: pointer;
-  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
   transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  flex-shrink: 0;
 }
 
-.phones-btn:hover {
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* arrows sit at the edges, overlaying the first/last phone */
-.phones-btn--prev { left: 6px; }
-.phones-btn--next { right: 6px; }
+.phones-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
 .phones-btn:disabled { opacity: 0.2; pointer-events: none; }
 
-/* odd showcase: white bg on dark panel → semi-transparent buttons */
+/* odd showcase → lighter button */
 .showcase--odd .phones-btn,
-.showcase--experts .phones-btn { background: rgba(255,255,255,.15); color: #fff; }
+.showcase--experts .phones-btn { background: rgba(255,255,255,.18); color: #fff; }
 
-/* ── fade-edge indicators (show there's more to scroll) ── */
+/* ── fade-edge indicators ── */
 .phones-wrap::before,
 .phones-wrap::after {
   content: '';
   position: absolute;
   top: 0; bottom: 0;
-  width: 64px;
-  z-index: 6;
+  width: 56px;
+  z-index: 2;
   pointer-events: none;
   transition: opacity 0.25s;
 }
 
-/* even / recovery background = #c8d4ff */
 .showcase--even .phones-wrap::before,
 .showcase--recovery .phones-wrap::before {
   left: 0;
@@ -1219,7 +1221,6 @@ section {
   background: linear-gradient(to left, #c8d4ff 10%, transparent);
 }
 
-/* odd / experts background = #070048 */
 .showcase + .showcase .phones-wrap::before,
 .showcase--odd .phones-wrap::before,
 .showcase--experts .phones-wrap::before {
@@ -1233,7 +1234,6 @@ section {
   background: linear-gradient(to left, #070048 10%, transparent);
 }
 
-/* hide the edge that has nothing left to scroll */
 .phones-wrap.is-start::before { opacity: 0; }
 .phones-wrap.is-end::after    { opacity: 0; }
 
@@ -1899,6 +1899,10 @@ section {
   .tabs__btn {
     flex: 0 0 auto;
     white-space: nowrap
+  }
+
+  .phones-outer {
+    display: block   /* collapse grid, buttons hidden on touch */
   }
 
   .phones {
