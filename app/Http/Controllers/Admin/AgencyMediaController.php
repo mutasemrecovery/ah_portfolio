@@ -31,10 +31,11 @@ class AgencyMediaController extends Controller
     public function store(Request $request, Agency $agency)
     {
         $request->validate([
-            'type'        => 'required|in:video,image,visual_identity,website,events,exhibitions,production',
-            'title_en'    => 'nullable|string|max:300',
-            'title_ar'    => 'nullable|string|max:300',
-            'url'         => 'nullable|string|max:500',
+            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production',
+            'title_en'      => 'nullable|string|max:300',
+            'title_ar'      => 'nullable|string|max:300',
+            'url'           => 'nullable|string|max:500',
+            'url_secondary' => 'nullable|string|max:500',
             'files'       => 'nullable|array',
             'files.*'     => 'file|mimes:jpg,jpeg,png,gif,mp4,webm,pdf|max:20480',
             'thumbnail'   => 'nullable|image|max:2048',
@@ -45,14 +46,15 @@ class AgencyMediaController extends Controller
         ]);
 
         $base = [
-            'type'       => $request->type,
-            'title_en'   => $request->title_en,
-            'title_ar'   => $request->title_ar,
-            'url'        => $request->url,
-            'sector'     => $request->sector ?: null,
-            'project_ar' => $request->project_ar ?: null,
-            'project_en' => $request->project_en ?: null,
-            'is_active'  => $request->boolean('is_active', true),
+            'type'          => $request->type,
+            'title_en'      => $request->title_en,
+            'title_ar'      => $request->title_ar,
+            'url'           => $request->url,
+            'url_secondary' => $request->url_secondary ?: null,
+            'sector'        => $request->sector ?: null,
+            'project_ar'    => $request->project_ar ?: null,
+            'project_en'    => $request->project_en ?: null,
+            'is_active'     => $request->boolean('is_active', true),
         ];
 
         $thumbPath = null;
@@ -97,11 +99,12 @@ class AgencyMediaController extends Controller
     public function update(Request $request, Agency $agency, AgencyMedia $medium)
     {
         $request->validate([
-            'type'       => 'required|in:video,image,visual_identity,website,events,exhibitions,production',
-            'title_en'   => 'nullable|string|max:300',
-            'title_ar'   => 'nullable|string|max:300',
-            'url'        => 'nullable|string|max:500',
-            'file'       => 'nullable|file|mimes:jpg,jpeg,png,gif,mp4,webm,pdf|max:51200',
+            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production',
+            'title_en'      => 'nullable|string|max:300',
+            'title_ar'      => 'nullable|string|max:300',
+            'url'           => 'nullable|string|max:500',
+            'url_secondary' => 'nullable|string|max:500',
+            'file'          => 'nullable|file|mimes:jpg,jpeg,png,gif,mp4,webm,pdf|max:51200',
             'thumbnail'  => 'nullable|image|max:2048',
             'sort_order' => 'nullable|integer|min:0',
             'sector'     => 'nullable|string|max:100',
@@ -110,15 +113,16 @@ class AgencyMediaController extends Controller
         ]);
 
         $data = [
-            'type'       => $request->type,
-            'title_en'   => $request->title_en,
-            'title_ar'   => $request->title_ar,
-            'url'        => $request->url,
-            'sort_order' => $request->sort_order ?? 0,
-            'sector'     => $request->sector ?: null,
-            'project_ar' => $request->project_ar ?: null,
-            'project_en' => $request->project_en ?: null,
-            'is_active'  => $request->boolean('is_active', true),
+            'type'          => $request->type,
+            'title_en'      => $request->title_en,
+            'title_ar'      => $request->title_ar,
+            'url'           => $request->url,
+            'url_secondary' => $request->url_secondary ?: null,
+            'sort_order'    => $request->sort_order ?? 0,
+            'sector'        => $request->sector ?: null,
+            'project_ar'    => $request->project_ar ?: null,
+            'project_en'    => $request->project_en ?: null,
+            'is_active'     => $request->boolean('is_active', true),
         ];
 
         if ($request->hasFile('file')) {

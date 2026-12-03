@@ -13,7 +13,7 @@ class AgencyMedia extends Model
 
     protected $fillable = [
         'agency_id', 'type', 'file_path', 'thumbnail',
-        'title_en', 'title_ar', 'url',
+        'title_en', 'title_ar', 'url', 'url_secondary',
         'sort_order', 'sector', 'project_ar', 'project_en', 'is_active',
     ];
 

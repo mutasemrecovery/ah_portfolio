@@ -1555,12 +1555,18 @@ section {
 .app-badge--android {
   background: #e6f4ea;
   color: #1a7c37;
+  text-decoration: none;
+  transition: filter .15s;
 }
+.app-badge--android:hover { filter: brightness(.92); }
 
 .app-badge--ios {
   background: #e8eaff;
   color: #3a4db7;
+  text-decoration: none;
+  transition: filter .15s;
 }
+.app-badge--ios:hover { filter: brightness(.92); }
 
 /* Play button overlay on center phone */
 .play::after {

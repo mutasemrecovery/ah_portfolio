@@ -36,6 +36,7 @@
                         <option value="website"         {{ old('type', $medium->type) == 'website'         ? 'selected' : '' }}>Website</option>
                     </optgroup>
                     <optgroup label="── أقسام جديدة ──">
+                        <option value="mobile_app"   {{ old('type', $medium->type) == 'mobile_app'   ? 'selected' : '' }}>Mobile App / تطبيق موبايل</option>
                         <option value="events"       {{ old('type', $medium->type) == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
                         <option value="exhibitions"  {{ old('type', $medium->type) == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
                         <option value="production"   {{ old('type', $medium->type) == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
@@ -126,9 +127,15 @@
                 <input type="file" name="thumbnail" class="form-control" accept="image/*">
                 <small class="text-muted">اترك فارغاً للإبقاء على الحالي</small>
             </div>
-            <div class="col-12">
-                <label class="form-label">URL</label>
-                <input type="text" name="url" value="{{ old('url', $medium->url) }}" class="form-control">
+            <div class="col-12" id="url-wrap">
+                <label class="form-label" id="url-label">URL</label>
+                <input type="text" name="url" id="media-url" value="{{ old('url', $medium->url) }}" class="form-control" placeholder="https://...">
+            </div>
+            <div class="col-12" id="url2-wrap" style="{{ old('type', $medium->type) === 'mobile_app' ? '' : 'display:none' }}">
+                <label class="form-label">رابط App Store (iOS)</label>
+                <input type="text" name="url_secondary" value="{{ old('url_secondary', $medium->url_secondary) }}"
+                       class="form-control" placeholder="https://apps.apple.com/...">
+                <small class="text-muted">اختياري — إذا كان التطبيق متاح على iOS أيضاً</small>
             </div>
         </div>
     </div>
@@ -140,4 +147,24 @@
 </div>
 
 </form>
+
+@push('scripts')
+<script>
+(function () {
+    const typeEl     = document.querySelector('select[name="type"]');
+    const url2Wrap   = document.getElementById('url2-wrap');
+    const urlLabelEl = document.getElementById('url-label');
+
+    const appLabels = { url: 'رابط Google Play (Android)', default: 'URL' };
+
+    typeEl.addEventListener('change', function () {
+        const isApp = this.value === 'mobile_app';
+        url2Wrap.style.display  = isApp ? '' : 'none';
+        urlLabelEl.textContent  = isApp ? appLabels.url : appLabels.default;
+    });
+
+    typeEl.dispatchEvent(new Event('change'));
+})();
+</script>
+@endpush
 @endsection

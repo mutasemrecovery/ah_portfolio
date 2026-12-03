@@ -103,6 +103,12 @@
                        placeholder="https://...">
                 <small class="text-muted" id="url-hint"></small>
             </div>
+            <div class="col-12" id="url2-wrap" style="display:none">
+                <label class="form-label">رابط App Store (iOS)</label>
+                <input type="text" name="url_secondary" id="media-url2" value="{{ old('url_secondary') }}" class="form-control"
+                       placeholder="https://apps.apple.com/...">
+                <small class="text-muted">اختياري — إذا كان التطبيق متاح على iOS أيضاً</small>
+            </div>
         </div>
     </div>
 </div>
@@ -143,15 +149,17 @@
     };
 
     // url section config
+    const url2WrapEl = document.getElementById('url2-wrap');
+
     const urlCfg = {
-        video:           { show: true,  label: 'رابط يوتيوب',            hint: 'الصق رابط الفيديو من يوتيوب — مثال: https://youtu.be/xxxxx', required: true  },
-        image:           { show: false, label: 'URL',              hint: '', required: false },
-        visual_identity: { show: false, label: 'URL',              hint: '', required: false },
-        website:         { show: true,  label: 'رابط الموقع',      hint: 'https://example.com', required: true  },
-        mobile_app:      { show: true,  label: 'رابط المتجر',      hint: 'Google Play أو App Store — مثال: https://play.google.com/...', required: true },
-        events:          { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
-        exhibitions:     { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
-        production:      { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        video:           { show: true,  label: 'رابط يوتيوب',                hint: 'الصق رابط الفيديو من يوتيوب — مثال: https://youtu.be/xxxxx', required: true  },
+        image:           { show: false, label: 'URL',                         hint: '', required: false },
+        visual_identity: { show: false, label: 'URL',                         hint: '', required: false },
+        website:         { show: true,  label: 'رابط الموقع',                 hint: 'https://example.com', required: true  },
+        mobile_app:      { show: true,  label: 'رابط Google Play (Android)',  hint: 'https://play.google.com/store/apps/...', required: true, showUrl2: true },
+        events:          { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        exhibitions:     { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        production:      { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
     };
 
     typeEl.addEventListener('change', function () {
@@ -175,6 +183,8 @@
             urlEl.required          = false;
             urlWrapEl.style.display = 'none';
         }
+
+        url2WrapEl.style.display = uc.showUrl2 ? '' : 'none';
     });
 
     typeEl.dispatchEvent(new Event('change'));
