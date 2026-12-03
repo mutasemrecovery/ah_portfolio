@@ -35,6 +35,7 @@
                         <option value="website"         {{ old('type') == 'website'         ? 'selected' : '' }}>Website</option>
                     </optgroup>
                     <optgroup label="── أقسام جديدة ──">
+                        <option value="mobile_app"   {{ old('type') == 'mobile_app'   ? 'selected' : '' }}>Mobile App / تطبيق موبايل</option>
                         <option value="events"       {{ old('type') == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
                         <option value="exhibitions"  {{ old('type') == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
                         <option value="production"   {{ old('type') == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
@@ -135,6 +136,7 @@
         image:           { accept: 'image/*,.jpg,.jpeg,.png,.gif', label: 'صور',       hint: 'JPG, PNG, GIF — Max 20MB لكل ملف', show: true },
         visual_identity: { accept: '.pdf,application/pdf',         label: 'ملفات PDF', hint: 'PDF فقط — Max 20MB لكل ملف',       show: true },
         website:         { show: false },
+        mobile_app:      { show: false },
         events:          mixed,
         exhibitions:     mixed,
         production:      mixed,
@@ -146,6 +148,7 @@
         image:           { show: false, label: 'URL',              hint: '', required: false },
         visual_identity: { show: false, label: 'URL',              hint: '', required: false },
         website:         { show: true,  label: 'رابط الموقع',      hint: 'https://example.com', required: true  },
+        mobile_app:      { show: true,  label: 'رابط المتجر',      hint: 'Google Play أو App Store — مثال: https://play.google.com/...', required: true },
         events:          { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
         exhibitions:     { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
         production:      { show: true,  label: 'رابط يوتيوب (اختياري)', hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },

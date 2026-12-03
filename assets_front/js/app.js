@@ -115,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* outer = grid container (buttons visible, no clip) */
     const outer = document.createElement('div');
     outer.className = 'phones-outer';
+    outer.style.direction = 'ltr'; /* keep arrow icons LTR regardless of page dir */
     phonesEl.parentNode.insertBefore(outer, phonesEl);
 
     /* wrap = overflow:hidden clip layer */
