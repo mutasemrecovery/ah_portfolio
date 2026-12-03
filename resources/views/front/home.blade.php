@@ -194,6 +194,7 @@
   $eventsMedia     = ($agency->media ?? collect())->where('type', 'events')->where('is_active', true)->values();
   $exhibitionMedia = ($agency->media ?? collect())->where('type', 'exhibitions')->where('is_active', true)->values();
   $productionMedia = ($agency->media ?? collect())->where('type', 'production')->where('is_active', true)->values();
+  $mobileApps      = ($agency->media ?? collect())->where('type', 'mobile_app')->where('is_active', true)->values();
   $agencySectors   = ($agency->media ?? collect())
       ->pluck('sector')
       ->filter(fn($s) => (bool) $s)
@@ -247,7 +248,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','mobileApps','locale'))
       @endif
     </div>
 
@@ -257,7 +258,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','mobileApps','locale'))
       @endif
     </div>
 

@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* slider nav — panel itself IS the .phones div */
     const phonesEl = panel;
+    phonesEl.style.direction = 'ltr'; /* force LTR scroll regardless of locale */
 
     /* outer = grid container (buttons visible, no clip) */
     const outer = document.createElement('div');
@@ -130,8 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return btn;
     };
 
-    const prevBtn = mkBtn('phones-btn--prev', isAr ? 'التالي'  : 'Previous', '15 18 9 12 15 6');
-    const nextBtn = mkBtn('phones-btn--next', isAr ? 'السابق' : 'Next',     '9 18 15 12 9 6');
+    const prevBtn = mkBtn('phones-btn--prev', 'Previous', '15 18 9 12 15 6');
+    const nextBtn = mkBtn('phones-btn--next', 'Next',     '9 18 15 12 9 6');
 
     /* grid order: prev | wrap | next */
     outer.appendChild(prevBtn);
@@ -768,8 +769,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const title  = projCard.dataset.projName || '';
         if (!slides.length) return;
 
-        // Website cards → always open URL in new tab
-        if (projCard.classList.contains('web-card')) {
+        // Website / app cards → always open URL in new tab
+        if (projCard.classList.contains('web-card') || projCard.classList.contains('app-card')) {
           const url = slides[0]?.lightboxSrc || '';
           if (url) window.open(url, '_blank', 'noopener');
           return;
