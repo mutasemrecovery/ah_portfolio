@@ -16,9 +16,15 @@ $toSlides = function($items) use ($locale, $sectorEnMap) {
             ? (str_starts_with($m->thumbnail, 'http') ? $m->thumbnail : asset($m->thumbnail))
             : null;
 
-        if ($isYt && !$thumb) {
-            preg_match('/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $m->url, $ym);
-            $thumb = isset($ym[1]) ? "https://img.youtube.com/vi/{$ym[1]}/hqdefault.jpg" : null;
+        if ($isYt) {
+            preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $m->url, $ym);
+            $ytId = $ym[1] ?? null;
+            // Shorts: the vertical cover (oardefault) has no black side bars, unlike the 4:3 hqdefault
+            if ($ytId && str_contains($m->url, '/shorts/') && (!$thumb || str_contains($thumb, '/hqdefault.jpg'))) {
+                $thumb = "https://i.ytimg.com/vi/{$ytId}/oardefault.jpg";
+            } elseif ($ytId && !$thumb) {
+                $thumb = "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg";
+            }
         }
 
         if (!$thumb && !$isVid && $m->file_path && preg_match('/\.(jpe?g|png|gif|webp)$/i', $m->file_path)) {
@@ -62,6 +68,10 @@ $buildPanelSlides = function($panelItems, $key) use ($toSlides, $locale, $isAr) 
     });
 
     return $grouped->map(function($projItems, $projName) use ($toSlides) {
+        // The query sorts newest first (Agency::media orders by id before sort_order), so inside a
+        // project apply the admin's sort_order here: it picks the cover and the viewer order.
+        // sortBy is stable, so items with the same sort_order keep newest-first.
+        $projItems = $projItems->sortBy(fn($m) => (int) $m->sort_order);
         $projSlides = $toSlides($projItems);
         if ($projSlides->isEmpty()) return null;
         $thumb = $projSlides->first(fn($s) => $s['thumbnail'])['thumbnail'] ?? '';
@@ -87,6 +97,7 @@ $allPanels = [
     'ev' => $eventsMedia      ?? collect(),
     'ex' => $exhibitionMedia  ?? collect(),
     'pr' => $productionMedia  ?? collect(),
+    'ad' => $adsMedia         ?? collect(),
 ];
 
 $tabLabels = [
@@ -98,9 +109,25 @@ $tabLabels = [
     'ev' => $isAr ? 'فعاليات'  : 'Events',
     'ex' => $isAr ? 'معارض'    : 'Exhibitions',
     'pr' => $isAr ? 'إنتاج'    : 'Production',
+    'ad' => $isAr ? 'إعلانات'  : 'Ads',
 ];
 
-$alwaysTabs  = ['v', 'i', 'vi'];
+// "11 videos" / "11 فيديو" — Arabic number agreement: 2 = dual, 3–10 = plural, 11+ = singular
+$countLabel = function (int $n, string $key) use ($isAr) {
+    if (!$isAr) {
+        $noun = ['v' => 'video', 'i' => 'design'][$key] ?? 'item';
+        return $n . ' ' . $noun . ($n === 1 ? '' : 's');
+    }
+    [$one, $dual, $plural, $many] = [
+        'v' => ['فيديو', 'فيديوهان', 'فيديوهات', 'فيديو'],
+        'i' => ['تصميم', 'تصميمان', 'تصاميم', 'تصميمًا'],
+    ][$key] ?? ['عنصر', 'عنصران', 'عناصر', 'عنصرًا'];
+    if ($n === 1) return $one;
+    if ($n === 2) return $dual;
+    return $n . ' ' . ($n <= 10 ? $plural : $many);
+};
+
+$alwaysTabs  = ['v', 'i', 'vi', 'ad'];
 $visibleTabs = array_keys(array_filter(
     $allPanels,
     fn($c, $k) => in_array($k, $alwaysTabs) || $c->isNotEmpty(),
@@ -126,7 +153,7 @@ $visibleTabs = array_keys(array_filter(
   $panelSlides  = $buildPanelSlides($panelItems, $key)->values();
 @endphp
 
-<div class="phones" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif>
+<div class="phones{{ $key === 'ad' ? ' phones--ads' : '' }}" data-panel="{{ $key }}"@if(!$isFirst) style="display:none"@endif>
 
   @if($panelItems->isEmpty())
   <div class="phones-empty">
@@ -137,6 +164,28 @@ $visibleTabs = array_keys(array_filter(
     <p>{{ $isAr ? 'لا يوجد محتوى بعد' : 'No content yet' }}</p>
   </div>
 
+  @elseif($key === 'ad')
+  {{-- ── Ads: campaign result screenshots in wide cards, not phone frames ── --}}
+  @foreach($panelItems as $ad)
+  @php
+    $adImg   = $ad->file_path ?: $ad->thumbnail;
+    $adTitle = $ad->{'title_' . $locale} ?: $ad->title_en;
+    $adProj  = $ad->{'project_' . $locale} ?: $ad->project_en;
+  @endphp
+  @if($adImg)
+  <figure class="ad-card" data-sector="{{ $ad->sector }}">
+    <div class="ad-card__shot"><img src="{{ asset($adImg) }}" alt="{{ $adTitle }}" loading="lazy"></div>
+    @if($adTitle || $adProj)
+    <figcaption class="ad-card__cap">
+      <span class="ad-card__dot" aria-hidden="true"></span>
+      <span>{{ $adTitle }}</span>
+      @if($adProj && $adProj !== $adTitle)<small>{{ $adProj }}</small>@endif
+    </figcaption>
+    @endif
+  </figure>
+  @endif
+  @endforeach
+
   @else
   @foreach($panelSlides as $pSlide)
   @php $pCount = count($pSlide['projSlides'] ?? []); @endphp
@@ -146,9 +195,11 @@ $visibleTabs = array_keys(array_filter(
   <div class="phone vi-card"
        data-sector="{{ $pSlide['sector'] }}"
        data-proj-slides='@json($pSlide['projSlides'])'
-       data-proj-name="{{ $pSlide['projName'] }}">
+       data-proj-name="{{ $pSlide['projName'] }}"
+       role="button" tabindex="0" aria-label="{{ $pSlide['projName'] }}">
+    <div class="phone__thumb">
     @if($pSlide['thumbnail'])
-      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
+      <img src="{{ $pSlide['thumbnail'] }}" alt="" class="phone-media" loading="lazy">
     @else
       <div class="vi-placeholder">
         <svg width="52" height="64" viewBox="0 0 52 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -159,14 +210,15 @@ $visibleTabs = array_keys(array_filter(
           <rect x="8" y="36" width="26" height="16" rx="3" fill="#e53e3e"/>
           <text x="21" y="48" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="Arial,sans-serif">PDF</text>
         </svg>
-        <span class="vi-placeholder__label">{{ $pSlide['projName'] }}</span>
       </div>
     @endif
-    @if($pSlide['thumbnail'])
+    @if(str_ends_with(strtolower(parse_url($pSlide['projSlides'][0]['lightboxSrc'] ?? '', PHP_URL_PATH) ?? ''), '.pdf'))
+      <span class="vi-badge">PDF</span>
+    @endif
+    </div>
     <div class="phone__caption">
       <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
     </div>
-    @endif
   </div>
 
   @elseif($key === 'w')
@@ -179,22 +231,33 @@ $visibleTabs = array_keys(array_filter(
   <div class="phone web-card"
        data-sector="{{ $pSlide['sector'] }}"
        data-proj-slides='@json($pSlide['projSlides'])'
-       data-proj-name="{{ $pSlide['projName'] }}">
+       data-proj-name="{{ $pSlide['projName'] }}"
+       role="button" tabindex="0" aria-label="{{ $pSlide['projName'] }}">
+    <div class="phone__thumb">
     <div class="web-chrome">
       <span class="web-chrome__dots"></span>
       <span class="web-chrome__url">{{ $wDomain }}</span>
     </div>
     @if($pSlide['thumbnail'])
-      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
+      <img src="{{ $pSlide['thumbnail'] }}" alt="" class="phone-media" loading="lazy">
     @else
       <div class="web-placeholder">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b8c4e8" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
           <circle cx="12" cy="12" r="9"/>
           <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
         </svg>
-        <span class="web-placeholder__label">{{ $wDomain }}</span>
       </div>
     @endif
+    </div>
+    <div class="phone__caption">
+      <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
+      @if($wSrc)
+        <span class="phone__visit">
+          {{ $wDomain }}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </span>
+      @endif
+    </div>
   </div>
 
   @elseif($key === 'ma')
@@ -238,19 +301,61 @@ $visibleTabs = array_keys(array_filter(
 
   @else
   {{-- ── Default: phone frame card ── --}}
+  @php
+    $pAll      = collect($pSlide['projSlides'] ?? []);
+    $pHasVideo = $pAll->contains(fn($s) => ($s['mediaKind'] ?? '') === 'video');
+
+    // Motion preview for video cards (app.js): cycle a few still frames while the card is on screen,
+    // and on desktop hover play the first YouTube video silently inside the card.
+    $pPreview = null;
+    if ($pHasVideo) {
+        $ytVids = $pAll->where('lightboxType', 'youtube')->map(function ($s) {
+            preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $s['lightboxSrc'] ?? '', $ym);
+            return isset($ym[1]) ? ['id' => $ym[1], 'short' => str_contains($s['lightboxSrc'], '/shorts/')] : null;
+        })->filter()->values();
+
+        $frames = [];
+        if ($ytVids->isNotEmpty()) {
+            $first = $ytVids[0]['id'];
+            // hq1–hq3 are YouTube's auto frames from about 25%, 50% and 75% into the video
+            foreach ([1, 2, 3] as $f) $frames[] = "https://img.youtube.com/vi/{$first}/hq{$f}.jpg";
+            // projects with several videos also show the other videos' covers
+            foreach ($ytVids->slice(1, 3) as $v) $frames[] = "https://img.youtube.com/vi/{$v['id']}/hqdefault.jpg";
+        }
+        $fileVid = $pAll->firstWhere('lightboxType', 'video')['lightboxSrc'] ?? null;
+
+        if ($frames || $fileVid) {
+            $pPreview = ['frames' => $frames, 'yt' => $ytVids[0] ?? null, 'file' => $fileVid];
+        }
+    }
+  @endphp
   <div class="phone"
        data-sector="{{ $pSlide['sector'] }}"
        data-proj-slides='@json($pSlide['projSlides'])'
-       data-proj-name="{{ $pSlide['projName'] }}">
-    @if($pSlide['thumbnail'])
-      <img src="{{ $pSlide['thumbnail'] }}" alt="{{ $pSlide['projName'] }}" class="phone-media" loading="lazy">
-    @else
-      <span class="ph ph--phone"></span>
-    @endif
+       data-proj-name="{{ $pSlide['projName'] }}"
+       @if($pPreview) data-preview='@json($pPreview)' @endif
+       role="button" tabindex="0" aria-label="{{ $pSlide['projName'] }}">
+    <div class="phone__thumb">
+      @if($pSlide['thumbnail'])
+        {{-- YouTube's hqdefault.jpg is 4:3 with black bars baked in; .phone-media--yt crops them --}}
+        @php $isOar = str_contains($pSlide['thumbnail'], '/oardefault.jpg'); @endphp
+        <img src="{{ $pSlide['thumbnail'] }}" alt=""
+             class="phone-media {{ str_contains($pSlide['thumbnail'], 'img.youtube.com') ? 'phone-media--yt' : '' }}" loading="lazy"
+             {{-- a missing oardefault comes back as a 120px grey placeholder (or an error): fall back to hqdefault --}}
+             @if($isOar) onload="if(this.naturalWidth<=120)this.onerror()" onerror="this.onerror=null;this.onload=null;this.src=this.src.replace('i.ytimg.com','img.youtube.com').replace('oardefault','hqdefault');this.classList.add('phone-media--yt')" @endif>
+      @else
+        <span class="ph ph--phone"></span>
+      @endif
+      @if($pHasVideo)
+        <span class="phone__play" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </span>
+      @endif
+    </div>
     <div class="phone__caption">
       <span class="phone__proj-name">{{ $pSlide['projName'] }}</span>
       @if($pCount > 1)
-      <span class="phone__proj-count">{{ $pCount }} {{ $isAr ? 'عنصر' : 'items' }}</span>
+      <span class="phone__proj-count">{{ $countLabel($pCount, $key) }}</span>
       @endif
     </div>
   </div>

@@ -33,7 +33,7 @@
     {{-- Filter tabs --}}
     <div class="px-4 pt-3 pb-0 d-flex gap-2 flex-wrap" id="type-filters">
         <button class="filter-btn active" data-filter="all">الكل <span class="filter-count">{{ $media->count() }}</span></button>
-        @foreach(['video' => 'Video', 'image' => 'Image', 'visual_identity' => 'Visual Identity', 'website' => 'Website', 'events' => 'Events', 'exhibitions' => 'Exhibitions', 'production' => 'Production'] as $type => $label)
+        @foreach(['video' => 'Video', 'image' => 'Image', 'visual_identity' => 'Visual Identity', 'website' => 'Website', 'events' => 'Events', 'exhibitions' => 'Exhibitions', 'production' => 'Production', 'ads' => 'Ads'] as $type => $label)
             @php $cnt = $media->where('type', $type)->count(); @endphp
             @if($cnt > 0)
             <button class="filter-btn" data-filter="{{ $type }}">{{ $label }} <span class="filter-count">{{ $cnt }}</span></button>
@@ -62,8 +62,8 @@
                         <td>{{ $loop->iteration }}</td>
                         <td>
                             @php
-                                $labels = ['video'=>'Video','image'=>'Image','visual_identity'=>'Visual Identity','website'=>'Website','events'=>'Events','exhibitions'=>'Exhibitions','production'=>'Production'];
-                                $badges = ['video'=>'pill-info','image'=>'pill-success','visual_identity'=>'pill-warning','website'=>'pill-neutral','events'=>'pill-purple','exhibitions'=>'pill-purple','production'=>'pill-purple'];
+                                $labels = ['video'=>'Video','image'=>'Image','visual_identity'=>'Visual Identity','website'=>'Website','events'=>'Events','exhibitions'=>'Exhibitions','production'=>'Production','ads'=>'Ads'];
+                                $badges = ['video'=>'pill-info','image'=>'pill-success','visual_identity'=>'pill-warning','website'=>'pill-neutral','events'=>'pill-purple','exhibitions'=>'pill-purple','production'=>'pill-purple','ads'=>'pill-warning'];
                             @endphp
                             <span class="pill {{ $badges[$item->type] ?? 'pill-neutral' }}">{{ $labels[$item->type] ?? ucfirst($item->type) }}</span>
                         </td>

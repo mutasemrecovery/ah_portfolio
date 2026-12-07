@@ -11,6 +11,14 @@ document.addEventListener('DOMContentLoaded', () => {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  /* ---- Expose the nav height so the sticky sector filter sits below it ---- */
+  const setNavHeight = () => {
+    if (nav.classList.contains('open')) return; // the open mobile menu is taller; keep the closed height
+    document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+  };
+  setNavHeight();
+  window.addEventListener('resize', setNavHeight, { passive: true });
+
   /* ---- Mobile menu ---- */
   const burger = document.getElementById('burger');
   burger?.addEventListener('click', () => nav.classList.toggle('open'));
@@ -82,6 +90,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
+  /* ---- Ads tab: show the first three rows of result cards, "Show more" reveals the rest ---- */
+  document.querySelectorAll('.phones--ads').forEach(panel => {
+    const cards = [...panel.querySelectorAll('.ad-card')];
+    if (!cards.length) return;
+    let expanded = false;
+
+    const moreWrap = document.createElement('div');
+    moreWrap.className = 'phones-more';
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'phones-more__btn';
+    moreWrap.appendChild(moreBtn);
+    panel.appendChild(moreWrap);
+
+    const apply = () => {
+      const cols  = getComputedStyle(panel).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+      const limit = Math.max(cols, 1) * 3;
+      cards.forEach((c, i) => { c.style.display = (expanded || i < limit) ? '' : 'none'; });
+      const hidden = cards.length - limit;
+      moreWrap.style.display = hidden > 0 ? '' : 'none';
+      moreBtn.textContent = expanded
+        ? (isAr ? 'عرض أقل' : 'Show less')
+        : (isAr ? `عرض المزيد (${hidden})` : `Show more (${hidden})`);
+    };
+
+    moreBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      apply();
+      if (!expanded) panel.closest('.showcase__right')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    panel.addEventListener('phones:show', () => requestAnimationFrame(apply));
+    let resizeT;
+    window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(apply, 150); }, { passive: true });
+    apply();
+  });
+
   /* ---- Phone projects: show all, filter by sector / search, slider nav ---- */
   let lbOpen = null; // assigned by lightbox IIFE below
 
@@ -93,90 +137,206 @@ document.addEventListener('DOMContentLoaded', () => {
     let panelSector = 'all';
     let panelSearch = '';
 
+    /* grid layout: show the first two rows, then a "Show more" button reveals the rest */
+    panel.classList.add('phones--grid');
+    let expanded = false;
+
+    const moreWrap = document.createElement('div');
+    moreWrap.className = 'phones-more';
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'phones-more__btn';
+    moreWrap.appendChild(moreBtn);
+    panel.appendChild(moreWrap);
+
+    const columns = () =>
+      getComputedStyle(panel).gridTemplateColumns.split(' ').filter(Boolean).length || 2;
+
     const applyPanelFilter = () => {
       const q = panelSearch.toLowerCase().trim();
+      const limit = columns() * 2;
+      let shown = 0;
+      let matched = 0;
       phones.forEach(phone => {
         const pSector = phone.dataset.sector || '';
         const pName   = (phone.dataset.projName || '').toLowerCase();
         const sMatch  = panelSector === 'all' || !pSector || pSector === panelSector;
         const qMatch  = !q || pName.includes(q);
-        phone.style.display = (sMatch && qMatch) ? '' : 'none';
+        const match   = sMatch && qMatch;
+        if (match) matched++;
+        const visible = match && (expanded || shown < limit);
+        if (visible) shown++;
+        phone.style.display = visible ? '' : 'none';
       });
-      updateNav();
+      const hidden = matched - shown;
+      moreWrap.style.display = (hidden > 0 || (expanded && matched > limit)) ? '' : 'none';
+      moreBtn.textContent = expanded
+        ? (isAr ? 'عرض أقل' : 'Show less')
+        : (isAr ? `عرض المزيد (${hidden})` : `Show more (${hidden})`);
     };
 
-    panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; applyPanelFilter(); });
-    panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; applyPanelFilter(); });
+    moreBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      applyPanelFilter();
+      if (!expanded) panel.closest('.showcase__right')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
-    /* slider nav — panel itself IS the .phones div */
-    const phonesEl = panel;
-    phonesEl.style.direction = 'ltr'; /* force LTR scroll regardless of locale */
+    panel.addEventListener('sector:filter', e => { panelSector = e.detail.sector; expanded = false; applyPanelFilter(); });
+    panel.addEventListener('search:filter', e => { panelSearch = e.detail.query || ''; expanded = false; applyPanelFilter(); });
 
-    /* outer = grid container (buttons visible, no clip) */
-    const outer = document.createElement('div');
-    outer.className = 'phones-outer';
-    outer.style.direction = 'ltr'; /* keep arrow icons LTR regardless of page dir */
-    phonesEl.parentNode.insertBefore(outer, phonesEl);
+    /* column count depends on width (and is 0 while the tab is hidden), so re-apply on show/resize */
+    panel.addEventListener('phones:show', () => requestAnimationFrame(applyPanelFilter));
+    let resizeT;
+    window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(applyPanelFilter, 150); }, { passive: true });
 
-    /* wrap = overflow:hidden clip layer */
-    const wrap = document.createElement('div');
-    wrap.className = 'phones-wrap';
-    wrap.appendChild(phonesEl);
+    /* cards are role="button": open them with Enter / Space too */
+    phones.forEach(phone => phone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); phone.click(); }
+    }));
 
-    const mkBtn = (cls, label, arrow) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `phones-btn ${cls}`;
-      btn.setAttribute('aria-label', label);
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="${arrow}"/></svg>`;
-      return btn;
-    };
-
-    const prevBtn = mkBtn('phones-btn--prev', 'Previous', '15 18 9 12 15 6');
-    const nextBtn = mkBtn('phones-btn--next', 'Next',     '9 18 15 12 9 6');
-
-    /* grid order: prev | wrap | next */
-    outer.appendChild(prevBtn);
-    outer.appendChild(wrap);
-    outer.appendChild(nextBtn);
-
-    /* keep outer visibility in sync with panel (tab switching hides panel) */
-    outer.style.display = phonesEl.style.display;
-    panel.addEventListener('phones:show', () => { outer.style.display = ''; });
-    panel.addEventListener('phones:hide', () => { outer.style.display = 'none'; });
-
-    const scrollStep = () => {
-      const p = phonesEl.querySelector('.phone:not([style*="display: none"])');
-      return p ? (p.offsetWidth + 16) * 3 : 500;
-    };
-
-    const updateNav = () => {
-      const sl  = Math.round(phonesEl.scrollLeft);
-      const max = phonesEl.scrollWidth - phonesEl.clientWidth;
-      const atStart = sl <= 2;
-      const atEnd   = sl >= max - 2;
-      prevBtn.disabled = atStart;
-      nextBtn.disabled = atEnd;
-      wrap.classList.toggle('is-start', atStart);
-      wrap.classList.toggle('is-end',   atEnd);
-    };
-
-    prevBtn.addEventListener('click', () => phonesEl.scrollBy({ left: -scrollStep(), behavior: 'smooth' }));
-    nextBtn.addEventListener('click', () => phonesEl.scrollBy({ left:  scrollStep(), behavior: 'smooth' }));
-    phonesEl.addEventListener('scroll', updateNav, { passive: true });
-
-    /* mouse-wheel → horizontal scroll (for laptop users without touch) */
-    phonesEl.addEventListener('wheel', e => {
-      if (e.deltaY === 0) return;
-      e.preventDefault();
-      phonesEl.scrollLeft += e.deltaY * 1.2;
-    }, { passive: false });
-
-    /* defer initial check until after browser lays out the new DOM */
-    requestAnimationFrame(updateNav);
-    /* re-check whenever this panel becomes visible (tab switch) */
-    panel.addEventListener('phones:show', () => requestAnimationFrame(updateNav));
+    requestAnimationFrame(applyPanelFilter);
   });
+
+  /* ---- Video cards: moving previews ----
+     • on screen: cross-fade through a few still frames of the video (cheap: small JPGs, no players)
+     • desktop hover: play the YouTube video silently inside the card
+     • uploaded mp4: plays muted inline while on screen
+     data-preview = { frames: [...], yt: {id, short} | null, file: url | null } (set in media_phones.blade.php) */
+  (() => {
+    const cards = [...document.querySelectorAll('.phone[data-preview]')];
+    if (!cards.length) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const FRAME_MS = 2600;
+
+    const state = new Map(); // card -> { cfg, thumb, layers, idx, timer, delay, live, hoverT, fileVid }
+
+    const loadFrames = s => {
+      if (s.layers) return;
+      s.layers = [];
+      s.cfg.frames.forEach(src => {
+        const img = new Image();
+        img.className = 'phone-media phone-media--yt phone-frame';
+        img.alt = '';
+        img.decoding = 'async';
+        img.onload = () => {
+          // a missing YouTube frame comes back as a 120×90 grey placeholder: skip it
+          if (img.naturalWidth > 120) { s.thumb.insertBefore(img, s.thumb.querySelector('.phone__play')); s.layers.push(img); }
+        };
+        img.src = src;
+      });
+    };
+
+    const step = s => {
+      if (s.live || !s.layers.length) return;
+      s.idx = (s.idx + 1) % (s.layers.length + 1); // +1: also return to the original cover
+      s.layers.forEach((l, i) => l.classList.toggle('is-on', i === s.idx - 1));
+    };
+
+    const start = s => {
+      if (s.cfg.frames.length) {
+        loadFrames(s);
+        if (!s.timer) s.delay = setTimeout(() => { s.timer = setInterval(() => step(s), FRAME_MS); step(s); }, 600 + Math.random() * 1800);
+      }
+      if (s.cfg.file && !s.cfg.yt && !s.fileVid) {
+        const v = document.createElement('video');
+        Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, preload: 'metadata', src: s.cfg.file });
+        v.className = 'phone-media phone-live is-ready';
+        v.setAttribute('aria-hidden', 'true');
+        s.thumb.appendChild(v);
+        s.fileVid = v;
+        v.play().catch(() => {});
+      }
+    };
+
+    const stop = s => {
+      clearTimeout(s.delay); clearInterval(s.timer); s.timer = null;
+      if (s.fileVid) { s.fileVid.remove(); s.fileVid = null; }
+    };
+
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      const s = state.get(e.target);
+      e.isIntersecting ? start(s) : stop(s);
+    }), { rootMargin: '100px 0px' });
+
+    const stopLive = (card, s) => {
+      clearTimeout(s.hoverT);
+      if (s.live) { s.live.remove(); s.live = null; }
+      card.classList.remove('is-live');
+    };
+
+    // Play the card's YouTube video silently inside the card
+    const goLive = (card, s) => {
+      if (s.live || !s.cfg.yt) return;
+      const { id, short } = s.cfg.yt;
+      const f = document.createElement('iframe');
+      f.className = 'phone-live ' + (short ? 'phone-live--short' : 'phone-live--wide');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}` +
+              '&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0';
+      f.allow = 'autoplay; encrypted-media';
+      f.tabIndex = -1;
+      f.setAttribute('aria-hidden', 'true');
+      // fade in a moment after load so YouTube's spinner/title flash isn't seen
+      f.onload = () => setTimeout(() => f.classList.add('is-ready'), 700);
+      s.thumb.appendChild(f);
+      s.live = f;
+      card.classList.add('is-live');
+    };
+
+    cards.forEach(card => {
+      let cfg;
+      try { cfg = JSON.parse(card.dataset.preview); } catch { return; }
+      const thumb = card.querySelector('.phone__thumb');
+      if (!thumb) return;
+      const s = { cfg, thumb, layers: null, idx: 0, timer: null, live: null };
+      state.set(card, s);
+      io.observe(card);
+
+      if (canHover && cfg.yt) {
+        card.addEventListener('mouseenter', () => { s.hoverT = setTimeout(() => goLive(card, s), 350); });
+        card.addEventListener('mouseleave', () => stopLive(card, s));
+      }
+      card.addEventListener('click', () => stopLive(card, s)); // the lightbox takes over
+    });
+
+    /* Touch screens have no hover: the one video card nearest the middle of the screen
+       plays silently, and stops when it scrolls away. Only one player runs at a time. */
+    if (!canHover) {
+      const seen = new Map(); // card -> visible ratio
+      let current = null, pickT = null;
+
+      const pick = () => {
+        let best = null, bestDist = Infinity;
+        const mid = innerHeight / 2;
+        seen.forEach((ratio, card) => {
+          if (ratio < 0.6 || !card.offsetParent) return;
+          const r = card.getBoundingClientRect();
+          const d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestDist) { bestDist = d; best = card; }
+        });
+        // same card: restart it if a tap (lightbox) stopped it
+        if (best === current) { if (best) goLive(best, state.get(best)); return; }
+        if (current) stopLive(current, state.get(current));
+        current = best;
+        if (current) goLive(current, state.get(current));
+      };
+      const schedule = () => { clearTimeout(pickT); pickT = setTimeout(pick, 450); };
+
+      const liveIo = new IntersectionObserver(entries => {
+        entries.forEach(e => e.isIntersecting ? seen.set(e.target, e.intersectionRatio) : seen.delete(e.target));
+        schedule();
+      }, { threshold: [0, 0.6, 1] });
+
+      state.forEach((s, card) => { if (s.cfg.yt) liveIo.observe(card); });
+      addEventListener('scroll', schedule, { passive: true });
+      // the lightbox opened or the page was hidden: stop the inline player
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && current) { stopLive(current, state.get(current)); current = null; }
+        else schedule();
+      });
+    }
+  })();
 
   /* ---- PDF Cards navigation (Visual Identity) ---- */
   document.querySelectorAll('.pdf-shelf').forEach(shelf => {

@@ -1,5 +1,5 @@
 @extends('layouts.front')
-@section('title', 'AH Group')
+@section('title', __('front.meta_title'))
 
 @section('content')
 
@@ -10,13 +10,59 @@
 
 <!-- ================= HERO ================= -->
 <section class="hero" id="top">
-  <div class="hero__pattern" aria-hidden="true"></div>
+  {{-- Background watermark: the group's logos repeated in faint, tilted rows --}}
+  @php
+    $wmLogos = collect([optional($settings['logo_image'] ?? null)->value_en])
+      ->merge($agencies->filter(fn($a) => $a->logo)->take(2)->map(function ($a) {
+          $dark = 'assets_front/images/brands/' . $a->slug . '-dark.png';
+          return file_exists(base_path($dark)) ? $dark : $a->logo;
+      }))
+      ->filter()->values();
+  @endphp
+  <div class="hero__pattern {{ $wmLogos->isNotEmpty() ? 'hero__pattern--logos' : '' }}" aria-hidden="true">
+    @if($wmLogos->isNotEmpty())
+    <div class="wm">
+      @for($r = 0; $r < 9; $r++)
+      <div class="wm__row">
+        @for($c = 0; $c < 7; $c++)
+          <img src="{{ asset($wmLogos[($r + $c) % $wmLogos->count()]) }}" alt="" class="wm__logo">
+        @endfor
+      </div>
+      @endfor
+    </div>
+    @endif
+  </div>
   <div class="hero__stage">
     <div class="hero-board" id="sign">
       @if($setting('hero_sign_image'))
         <img src="{{ asset($setting('hero_sign_image')) }}" alt="AH.GROUP mascot with sign board" class="hero-board__img">
       @else
         <span class="ph ph--sign" data-label="IMAGE — AH.GROUP mascot with sign board"></span>
+      @endif
+
+      {{-- The board's face, re-laid out: the group logo on top and its companies underneath.
+           It covers the printed AH.GROUP on the artwork with a panel in the board's own colour. --}}
+      @php
+        $heroBrands = $agencies->filter(fn($a) => $a->logo)->take(2)->map(function ($a) {
+            $dark = 'assets_front/images/brands/' . $a->slug . '-dark.png';
+            $a->boardLogo = file_exists(base_path($dark)) ? $dark : $a->logo;
+            return $a;
+        })->values();
+      @endphp
+      @if($setting('hero_sign_image') && $heroBrands->isNotEmpty())
+      <div class="board-face">
+        {{-- The AH.GROUP mark is cropped from the same artwork, so it matches the original print --}}
+        <span class="board-face__group" role="img" aria-label="AH.GROUP"
+              style="background-image:url('{{ asset($setting('hero_sign_image')) }}')"></span>
+        <span class="board-face__rule"><span>{{ $locale === 'ar' ? 'شركاتنا' : 'Our companies' }}</span></span>
+        <div class="board-face__brands">
+          @foreach($heroBrands as $hb)
+          <a href="#{{ $hb->slug }}" class="board-face__brand">
+            <img src="{{ asset($hb->boardLogo) }}" alt="{{ $hb->{'name_' . $locale} ?? $hb->name_en }}">
+          </a>
+          @endforeach
+        </div>
+      </div>
       @endif
     </div>
   </div>
@@ -194,6 +240,7 @@
   $eventsMedia     = ($agency->media ?? collect())->where('type', 'events')->where('is_active', true)->values();
   $exhibitionMedia = ($agency->media ?? collect())->where('type', 'exhibitions')->where('is_active', true)->values();
   $productionMedia = ($agency->media ?? collect())->where('type', 'production')->where('is_active', true)->values();
+  $adsMedia        = ($agency->media ?? collect())->where('type', 'ads')->where('is_active', true)->values();
   $mobileApps      = ($agency->media ?? collect())->where('type', 'mobile_app')->where('is_active', true)->values();
   $agencySectors   = ($agency->media ?? collect())
       ->pluck('sector')
@@ -204,7 +251,16 @@
 
 <section class="showcase showcase--{{ $isEven ? 'even' : 'odd' }} showcase--{{ $agency->slug }}" id="{{ $agency->slug }}"
          data-agency-section data-agency-sectors="{{ $agencySectors }}">
-  @if($isEven)
+  @php $signOcto = $setting('cta_octo_image'); @endphp
+  @if($signOcto && $agency->logo && $isEven)
+  {{-- The mascot holding a sign with this company's logo on it --}}
+  <div class="octo octo--brand octo--brand-start float" aria-hidden="true">
+    <div class="octo-brand__stage">
+      <img src="{{ asset($signOcto) }}" alt="" class="octo-brand__img">
+      <span class="octo-brand__card"><img src="{{ asset($agency->logo) }}" alt=""></span>
+    </div>
+  </div>
+  @elseif($isEven)
   <div class="octo octo--recovery float">
     @if($setting('showcase_octo_image'))
       <img src="{{ asset($setting('showcase_octo_image')) }}" alt="" class="octo__img" aria-hidden="true">
@@ -248,7 +304,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','mobileApps','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','adsMedia','mobileApps','locale'))
       @endif
     </div>
 
@@ -258,7 +314,7 @@
       @if($isGrid)
         @include('front.includes.media_grid', compact('videos','images','locale'))
       @else
-        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','mobileApps','locale'))
+        @include('front.includes.media_phones', compact('videos','images','websites','visualIdentities','eventsMedia','exhibitionMedia','productionMedia','adsMedia','mobileApps','locale'))
       @endif
     </div>
 
@@ -284,6 +340,16 @@
           <li>{{ $service->{'title_' . $locale} ?? $service->title_en }}</li>
         @endforeach
       </ul>
+      @endif
+
+      @if($signOcto && $agency->logo)
+      {{-- The mascot holding a sign with this company's logo, under the services --}}
+      <div class="octo octo--brand octo--brand-inline float" aria-hidden="true">
+        <div class="octo-brand__stage">
+          <img src="{{ asset($signOcto) }}" alt="" class="octo-brand__img">
+          <span class="octo-brand__card"><img src="{{ asset($agency->logo) }}" alt=""></span>
+        </div>
+      </div>
       @endif
     </div>
     @endif

@@ -23,7 +23,10 @@
 html {
   scroll-behavior: smooth;
   max-width: 100%;
-  overflow-x: hidden
+  overflow-x: hidden;
+  /* clip (not hidden) so html/body don't become scroll containers,
+     which silently disabled the sticky nav and sector filter on desktop */
+  overflow-x: clip
 }
 
 body {
@@ -34,6 +37,7 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -315,6 +319,30 @@ section {
   align-items: flex-start;
 }
 
+/* Logo watermark replaces the triangle pattern */
+.hero__pattern--logos { background-image: none; opacity: 1; overflow: hidden; }
+.wm {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  filter: grayscale(1);
+  opacity: .15;
+}
+.wm__row { display: flex; justify-content: center; gap: 90px; }
+.wm__row:nth-child(even) { transform: translateX(115px); }
+.wm__logo { width: 160px; height: 62px; object-fit: contain; flex-shrink: 0; }
+@media (max-width: 768px) {
+  .wm { gap: 44px; width: 260%; }
+  .wm__row { gap: 56px; }
+  .wm__row:nth-child(even) { transform: translateX(70px); }
+  .wm__logo { width: 96px; height: 38px; }
+}
+
 /* ── Single hero board (combined octopus + sign image) ── */
 .hero-board {
   position: relative;
@@ -333,6 +361,68 @@ section {
   height: auto;
   object-fit: contain;
 }
+
+/* ── Board face: group logo + company logos laid out on the hanging sign ──
+   Measured on the hero artwork (8000×4500): the sign's face spans x 32.6–83.3%,
+   y 36.4–82.4%. The panel sits just inside that, in the sign's own colour. */
+.board-face {
+  position: absolute;
+  left: 33.6%;
+  top: 37.8%;
+  width: 48.7%;
+  height: 43.2%;
+  border-radius: 1.6% / 3%;
+  background: linear-gradient(160deg, #f3efee 0%, #eeeae9 55%, #ebe7e6 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  padding: 3% 6%;
+  container-type: inline-size;
+}
+/* Crop of the artwork's own logo: x 35.9–80.6%, y 50.8–68.7% of the image */
+.board-face__group {
+  height: 34%;
+  aspect-ratio: 4.44;
+  max-width: 82%;
+  background-repeat: no-repeat;
+  background-size: 223.7% auto;
+  background-position: 64.9% 61.9%;
+}
+.board-face__rule {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 3cqi;
+  color: rgba(7, 0, 72, .5);
+  font-weight: 800;
+  font-size: clamp(10px, 3.4cqi, 16px);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.board-face__rule::before,
+.board-face__rule::after { content: ""; flex: 1; height: 1px; background: rgba(7, 0, 72, .28); }
+.board-face__brands {
+  width: 100%;
+  height: 27%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  direction: ltr;
+}
+.board-face__brand {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6%;
+  transition: transform .25s ease;
+}
+.board-face__brand + .board-face__brand { border-left: 1px solid rgba(7, 0, 72, .22); }
+.board-face__brand img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.board-face__brand:hover,
+.board-face__brand:focus-visible { transform: scale(1.06); }
 
 .hero-board .ph--sign {
   width: 100%;
@@ -2440,7 +2530,8 @@ section {
   background: var(--navy);
   padding: 18px 0;
   position: sticky;
-  top: 0;
+  /* sit just under the sticky nav instead of hiding behind it (--nav-h is set in app.js) */
+  top: var(--nav-h, 0px);
   z-index: 55;
   border-bottom: 1px solid rgba(255, 255, 255, .07);
 }
@@ -2914,11 +3005,362 @@ section {
 }
 
 /* ---- Sector filter — mobile ---- */
-@media (max-width: 600px) {
+/* One horizontally scrollable row of pills + a full-width search,
+   so the sticky bar stays ~95px tall instead of covering half the screen. */
+@media (max-width: 768px) {
+  .sector-filter { padding: 10px 0; }
+  .sector-filter__inner {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0;
+  }
   .sector-filter__label { display: none; }
-  .sector-search { width: 130px; }
-  .sector-search:focus { width: 150px; }
-  .sector-pill { font-size: 12px; padding: 6px 14px; }
+  .sector-filter__pills {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 16px;
+    scroll-padding-inline: 16px;
+    /* fade the far edge to hint that the row scrolls */
+    -webkit-mask-image: linear-gradient(to var(--fade-dir, right), #000 85%, transparent);
+            mask-image: linear-gradient(to var(--fade-dir, right), #000 85%, transparent);
+  }
+  [dir="rtl"] .sector-filter__pills { --fade-dir: left; }
+  .sector-filter__pills::-webkit-scrollbar { display: none; }
+  .sector-pill { flex: 0 0 auto; scroll-snap-align: start; font-size: 12px; padding: 6px 14px; }
+  .sector-search-wrap { margin: 0 16px; }
+  .sector-search,
+  .sector-search:focus { width: 100%; }
+}
+
+/* ---- Mascot holding a sign with the company's logo (one per company section) ----
+   The sign in the CTA mascot image is tilted ~10°; a blank card in the sign's colour
+   covers the AH.GROUP logo and holds the company logo instead. */
+.octo--brand {
+  bottom: -110px;
+  width: 250px;
+  z-index: 10;
+}
+.octo--brand-start { left: 2%; }
+.octo--brand-inline { position: relative; left: auto; right: auto; bottom: auto; margin: 28px auto 0; width: 220px; }
+.octo-brand__stage { position: relative; aspect-ratio: 840 / 801; }
+.octo-brand__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.octo-brand__card {
+  position: absolute;
+  left: 27.5%;
+  top: 57.5%;
+  width: 52%;
+  height: 21%;
+  transform: rotate(-10.2deg);
+  transform-origin: center;
+  background: #e7e3df; /* the sign's own colour, sampled from the image */
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5% 3%;
+}
+.octo-brand__card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* Light/gold logos (Experts World) read better on a dark navy label stuck on the sign */
+.octo--brand-inline .octo-brand__card { background: #14104a; }
+
+@media (max-width: 900px) {
+  .octo--brand {
+    position: relative;
+    left: auto; right: auto; bottom: auto;
+    margin: 24px auto 0;
+    width: 210px;
+  }
+}
+
+/* Desktop keeps the original behaviour: the filter scrolls away with the page */
+@media (min-width: 769px) {
+  .sector-filter { position: relative; top: auto; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Media grid (replaces the horizontal phone slider)
+   Cards: image frame on top, title + count underneath.
+   app.js adds .phones--grid and the "Show more" button.
+   ───────────────────────────────────────────────────────────── */
+.phones.phones--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 14px;
+  padding: 4px 0 8px;
+  overflow: visible;
+  scroll-snap-type: none;
+  align-items: start;
+}
+
+.phones--grid > .phone:not(.app-card) {
+  width: auto !important;
+  height: auto !important;
+  flex: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none;
+  overflow: visible;
+  transform: none !important;
+}
+
+.phones--grid > .app-card {
+  width: auto !important;
+  height: auto !important;
+  flex: none !important;
+  aspect-ratio: 4 / 5;
+}
+
+.phones--grid .phone__thumb {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(7, 0, 72, .08);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.phones--grid .phone:hover .phone__thumb,
+.phones--grid .phone:focus-visible .phone__thumb {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px -14px rgba(0, 0, 0, .55);
+}
+
+.phones--grid .phone:focus-visible { outline: none; }
+.phones--grid .phone:focus-visible .phone__thumb { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+.phones--grid .phone-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+
+.phones--grid .phone:hover .phone-media { transform: scale(1.04); }
+
+/* zoom past the letterbox bars YouTube bakes into hqdefault.jpg (both 16:9 and vertical Shorts) */
+.phones--grid .phone-media--yt { transform: scale(1.42); }
+.phones--grid .phone:hover .phone-media--yt { transform: scale(1.48); }
+
+.phones--grid .ph--phone { border-radius: 0; }
+
+/* Play badge on video cards */
+.phone__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .92);
+  color: var(--navy);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  padding-inline-start: 3px;
+  pointer-events: none;
+  transition: transform .2s ease;
+}
+
+.phones--grid .phone:hover .phone__play { transform: scale(1.08); }
+
+/* Caption under the image */
+.phones--grid .phone__caption {
+  position: static;
+  background: none;
+  padding: 10px 2px 0;
+  text-align: start;
+}
+
+.phones--grid .phone__proj-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 0;
+}
+
+.phones--grid .phone__proj-count {
+  font-size: 12px;
+  margin-top: 2px;
+  color: rgba(7, 0, 72, .55);
+}
+
+.showcase--odd .phones--grid .phone__proj-name,
+.showcase--experts .phones--grid .phone__proj-name { color: #fff; }
+.showcase--odd .phones--grid .phone__proj-count,
+.showcase--experts .phones--grid .phone__proj-count { color: rgba(255, 255, 255, .6); }
+
+/* Visual identity and websites are landscape: wider columns (two per row on phones) */
+.phones--grid:has(> .vi-card),
+.phones--grid:has(> .web-card) {
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 40vw), 1fr));
+  gap: 26px 18px;
+}
+
+/* Visual identity: the guideline's cover page fills the card */
+.phones--grid .vi-card::before { content: none; }
+.phones--grid .vi-card .phone__thumb { aspect-ratio: 16 / 9; background: #fff; border-radius: 14px; }
+.phones--grid .vi-card .phone-media { object-fit: cover; padding: 0; }
+.vi-badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(7, 0, 72, .82);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.vi-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #e53e3e;
+}
+
+/* Websites: browser window with a real screenshot */
+.phones--grid .web-card .phone__thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid rgba(7, 0, 72, .08);
+}
+.phones--grid .web-chrome { padding: 7px 10px; background: #eef1fb; border-radius: 0; gap: 8px; }
+.phones--grid .web-chrome__url { font-size: 10.5px; font-family: inherit; direction: ltr; }
+.phones--grid .web-card .phone-media {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0;
+}
+.phones--grid .web-card:hover .phone-media { transform: scale(1.03); }
+.phones--grid .web-card .web-placeholder { flex: 1; }
+.phone__visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  margin-top: 2px;
+  color: rgba(7, 0, 72, .55);
+  direction: ltr;
+}
+.showcase--odd .phones--grid .phone__visit,
+.showcase--experts .phones--grid .phone__visit { color: rgba(255, 255, 255, .6); }
+.phone__visit svg { flex-shrink: 0; }
+
+/* Apps: same card shape as the others, with a big icon and clear store buttons */
+.phones--grid > .app-card {
+  aspect-ratio: auto;
+  border-radius: 16px !important;
+  background: linear-gradient(165deg, #eef1ff 0%, #fff 70%);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.phones--grid > .app-card:hover { transform: translateY(-4px); box-shadow: 0 18px 34px -14px rgba(0, 0, 0, .55); }
+.phones--grid .app-chrome { padding: 26px 14px 14px; gap: 12px; background: none; }
+.phones--grid .app-chrome__icon,
+.phones--grid .app-chrome__icon-ph { width: 84px; height: 84px; border-radius: 20px; }
+.phones--grid .app-chrome__name { font-size: 15px; }
+.phones--grid .app-badges { padding: 12px; gap: 6px; background: none; }
+.phones--grid .app-badge { font-size: 11px; padding: 6px 11px; gap: 5px; }
+.phones--grid .app-badge svg { width: 13px; height: 13px; }
+
+/* Moving previews on video cards (app.js) */
+.phones--grid .phone-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+.phones--grid .phone-frame.is-on {
+  opacity: 1;
+  animation: phone-kenburns 3.4s ease-out forwards;
+}
+@keyframes phone-kenburns {
+  from { transform: scale(1.42); }
+  to   { transform: scale(1.54) translateY(-2%); }
+}
+
+.phone-live {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 0;
+  pointer-events: none; /* clicks still open the project */
+  opacity: 0;
+  transition: opacity .4s ease;
+  z-index: 1;
+}
+.phone-live.is-ready { opacity: 1; }
+video.phone-live { inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+/* cover a 4:5 card: Shorts are 9:16, normal videos 16:9 */
+.phone-live--short { width: 100%; aspect-ratio: 9 / 16; transform: translate(-50%, -50%); }
+.phone-live--wide  { height: 100%; aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+.phone.is-live .phone__play { opacity: 0; }
+.phone__play { z-index: 2; transition: transform .2s ease, opacity .3s ease; }
+
+/* "Show more" button under the grid */
+.phones-more {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.phones-more__btn {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 24px;
+  border-radius: 100px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.phones-more__btn:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--navy);
+}
+
+.showcase--odd .phones-more__btn,
+.showcase--experts .phones-more__btn { color: #fff; }
+.showcase--odd .phones-more__btn:hover,
+.showcase--experts .phones-more__btn:hover { color: var(--navy); }
+
+/* Tabs: normal case, one scrollable row on small screens */
+.tabs__btn { text-transform: none; letter-spacing: 0; font-size: 15px; }
+
+@media (max-width: 900px) {
+  .tabs { flex-wrap: nowrap; gap: 22px; }
+}
+
+@media (max-width: 400px) {
+  .phones.phones--grid { gap: 18px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phones--grid .phone__proj-name { font-size: 13px; }
 }
 
 /* reduced motion */
@@ -2936,3 +3378,41 @@ section {
     transform: none
   }
 }
+
+
+/* ============================================================
+   ADS TAB — campaign result cards (wide screenshots)
+   ============================================================ */
+.phones.phones--ads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ad-card {
+  margin: 0;
+  background: #1f1f24;
+  border-radius: 18px;
+  padding: 10px 10px 0;
+  box-shadow: 0 12px 28px rgba(7, 0, 72, .14);
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.ad-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(7, 0, 72, .22); }
+.ad-card__shot { border-radius: 12px; overflow: hidden; }
+.ad-card__shot img { display: block; width: 100%; height: auto; }
+.ad-card__cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px 14px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.ad-card__cap small { margin-inline-start: auto; font-weight: 600; opacity: .6; font-size: 12px; }
+.ad-card__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+@media (max-width: 640px) {
+  .phones.phones--ads { grid-template-columns: 1fr; gap: 12px; }
+}
+.phones--ads .phones-more { grid-column: 1 / -1; }

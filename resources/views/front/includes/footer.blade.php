@@ -5,7 +5,7 @@
         : '';
     $brandName = $s('brand_name') ?: 'AH.GROUP';
     $logoPath = $s('logo_image') ?: '';
-    $email = $s('email') ?: 'info@ahgroup.com';
+    $email = $s('email') ?: 'info@ahgrp.com';
     $phone = $s('phone') ?: '+962 771400000';
     $fbUrl = $s('facebook_url') ?: '#';
     $igUrl = $s('instagram_url') ?: '#';

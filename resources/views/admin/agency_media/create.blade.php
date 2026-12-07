@@ -39,6 +39,7 @@
                         <option value="events"       {{ old('type') == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
                         <option value="exhibitions"  {{ old('type') == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
                         <option value="production"   {{ old('type') == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
+                        <option value="ads"          {{ old('type') == 'ads'          ? 'selected' : '' }}>Ads / إعلانات</option>
                     </optgroup>
                 </select>
                 @error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -146,6 +147,7 @@
         events:          mixed,
         exhibitions:     mixed,
         production:      mixed,
+        ads:             mixed,
     };
 
     // url section config
@@ -160,6 +162,7 @@
         events:          { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
         exhibitions:     { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
         production:      { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو من يوتيوب — اختياري', required: false },
+        ads:             { show: true,  label: 'رابط يوتيوب (اختياري)',       hint: 'الصق رابط فيديو الإعلان من يوتيوب — اختياري', required: false },
     };
 
     typeEl.addEventListener('change', function () {

@@ -2,6 +2,10 @@
 
 return [
 
+    // ── SEO (page <title>, meta description, social share preview) ──
+    'meta_title'        => 'AH Group | Digital Marketing, Branding & Tech in Jordan',
+    'meta_description'  => 'AH Group is a Jordan-based house of brands: Recovery Jo for digital marketing, websites and apps, and Experts World for events, exhibitions and branding.',
+
     // ── Navbar ────────────────────────────────────────────────────
     'nav_aria_main'     => 'Main navigation',
     'nav_menu_aria'     => 'Menu',

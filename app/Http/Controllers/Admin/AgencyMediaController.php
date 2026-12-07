@@ -31,7 +31,7 @@ class AgencyMediaController extends Controller
     public function store(Request $request, Agency $agency)
     {
         $request->validate([
-            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production',
+            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production,ads',
             'title_en'      => 'nullable|string|max:300',
             'title_ar'      => 'nullable|string|max:300',
             'url'           => 'nullable|string|max:500',
@@ -99,7 +99,7 @@ class AgencyMediaController extends Controller
     public function update(Request $request, Agency $agency, AgencyMedia $medium)
     {
         $request->validate([
-            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production',
+            'type'          => 'required|in:video,image,visual_identity,website,mobile_app,events,exhibitions,production,ads',
             'title_en'      => 'nullable|string|max:300',
             'title_ar'      => 'nullable|string|max:300',
             'url'           => 'nullable|string|max:500',
@@ -122,7 +122,8 @@ class AgencyMediaController extends Controller
             'sector'        => $request->sector ?: null,
             'project_ar'    => $request->project_ar ?: null,
             'project_en'    => $request->project_en ?: null,
-            'is_active'     => $request->boolean('is_active', true),
+            // An unticked checkbox is not sent at all, so a default of true made it impossible to hide an item
+            'is_active'     => $request->boolean('is_active'),
         ];
 
         if ($request->hasFile('file')) {

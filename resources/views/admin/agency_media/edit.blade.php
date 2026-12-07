@@ -40,6 +40,7 @@
                         <option value="events"       {{ old('type', $medium->type) == 'events'       ? 'selected' : '' }}>Events / فعاليات</option>
                         <option value="exhibitions"  {{ old('type', $medium->type) == 'exhibitions'  ? 'selected' : '' }}>Exhibitions / معارض</option>
                         <option value="production"   {{ old('type', $medium->type) == 'production'   ? 'selected' : '' }}>Production / إنتاج</option>
+                        <option value="ads"          {{ old('type', $medium->type) == 'ads'          ? 'selected' : '' }}>Ads / إعلانات</option>
                     </optgroup>
                 </select>
             </div>
