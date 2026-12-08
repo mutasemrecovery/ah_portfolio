@@ -239,6 +239,16 @@
   $visualIdentities = ($agency->media ?? collect())->where('type', 'visual_identity')->sortBy('sort_order')->values();
   $eventsMedia     = ($agency->media ?? collect())->where('type', 'events')->where('is_active', true)->values();
   $exhibitionMedia = ($agency->media ?? collect())->where('type', 'exhibitions')->where('is_active', true)->values();
+  // Experts World: Events also gathers its conference work and Exhibitions its exhibition work
+  // (the items stay in Videos/Designs too)
+  if (($agency->slug ?? '') === 'experts-world') {
+      $bySector = fn($sector) => ($agency->media ?? collect())
+          ->whereIn('type', ['video', 'image'])
+          ->where('sector', $sector)
+          ->where('is_active', true);
+      $eventsMedia     = $eventsMedia->merge($bySector('مؤتمرات'))->values();
+      $exhibitionMedia = $exhibitionMedia->merge($bySector('معارض'))->values();
+  }
   $productionMedia = ($agency->media ?? collect())->where('type', 'production')->where('is_active', true)->values();
   $adsMedia        = ($agency->media ?? collect())->where('type', 'ads')->where('is_active', true)->values();
   $mobileApps      = ($agency->media ?? collect())->where('type', 'mobile_app')->where('is_active', true)->values();
