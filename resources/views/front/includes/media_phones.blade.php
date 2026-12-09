@@ -35,6 +35,7 @@ $toSlides = function($items) use ($locale, $sectorEnMap) {
         if (!$lSrc) return null;
 
         return [
+            'id'             => $m->id, // share links: ?item=<id> opens this item (app.js)
             'thumbnail'      => $thumb ?? '',
             'lightboxType'   => $isYt ? 'youtube' : ($isVid ? 'video' : ($m->type === 'website' ? 'website' : 'image')),
             'lightboxSrc'    => $lSrc,
@@ -173,7 +174,7 @@ $visibleTabs = array_keys(array_filter(
     $adProj  = $ad->{'project_' . $locale} ?: $ad->project_en;
   @endphp
   @if($adImg)
-  <figure class="ad-card" data-sector="{{ $ad->sector }}">
+  <figure class="ad-card" data-sector="{{ $ad->sector }}" data-media-id="{{ $ad->id }}" data-img="{{ asset($adImg) }}">
     <div class="ad-card__shot"><img src="{{ asset($adImg) }}" alt="{{ $adTitle }}" loading="lazy"></div>
     @if($adTitle || $adProj)
     <figcaption class="ad-card__cap">

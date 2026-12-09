@@ -35,6 +35,7 @@ foreach(($videos ?? collect()) as $v) {
         : $ytThumb;
 
     $mixedSlides->push([
+        'id'             => $v->id,
         'thumbnail'      => $thumb ?? '',
         'lightboxType'   => $lType ?? 'video',
         'lightboxSrc'    => $lSrc,
@@ -49,6 +50,7 @@ foreach(($videos ?? collect()) as $v) {
 foreach(($images ?? collect()) as $img) {
     if (!$img->file_path) continue;
     $mixedSlides->push([
+        'id'             => $img->id,
         'thumbnail'      => asset($img->file_path),
         'lightboxType'   => 'image',
         'lightboxSrc'    => asset($img->file_path),

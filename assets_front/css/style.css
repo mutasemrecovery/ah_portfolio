@@ -3416,3 +3416,44 @@ video.phone-live { inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-
   .phones.phones--ads { grid-template-columns: 1fr; gap: 12px; }
 }
 .phones--ads .phones-more { grid-column: 1 / -1; }
+
+/* ---- Copy-link buttons (project folder, viewer, sector bar) ---- */
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1.5px solid rgba(255, 255, 255, .3);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: 700 13px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.share-btn:hover { border-color: var(--orange); color: var(--orange); }
+.share-btn.is-copied,
+.share-btn.is-copied:hover { background: var(--orange); border-color: var(--orange); color: var(--navy); }
+.share-btn[hidden] { display: none; }
+
+/* in a project folder: sits next to the close button at the end of the header */
+.vgrid__share { margin-inline-start: auto; }
+
+/* in the viewer: next to the close button */
+.lightbox__share {
+  position: absolute;
+  top: 22px;
+  right: 80px;
+  z-index: 2;
+}
+
+/* sector bar: shown once a sector is picked */
+.sector-share { padding: 7px 14px; }
+
+@media (max-width: 768px) {
+  .sector-share { align-self: center; }
+  .lightbox__share { top: 18px; right: 76px; padding: 7px 12px; font-size: 12px; }
+}

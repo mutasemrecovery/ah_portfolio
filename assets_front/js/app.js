@@ -5,6 +5,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const isAr = document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl';
 
+  /* ---- Copy-link buttons (sales send clients a direct link to one project or sector) ---- */
+  const shareIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1"/></svg>';
+  const shareLabel = () => shareIcon + `<span>${isAr ? 'نسخ الرابط' : 'Copy link'}</span>`;
+  // Link to this page (same language) with only the given query, e.g. {item: 920} or {sector: 'مطابخ'}
+  const shareUrl = params => {
+    const url = new URL(window.location.pathname, window.location.origin);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    return url.toString();
+  };
+  const copyLink = async (text, btn) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+      // plain-HTTP pages and older browsers: copy through a hidden text field
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    if (!ok) { try { window.prompt(isAr ? 'انسخ الرابط:' : 'Copy the link:', text); } catch (e3) {} return; }
+    btn.classList.add('is-copied');
+    btn.innerHTML = shareIcon + `<span>${isAr ? 'تم النسخ ✓' : 'Copied ✓'}</span>`;
+    clearTimeout(btn._copyT);
+    btn._copyT = setTimeout(() => { btn.classList.remove('is-copied'); btn.innerHTML = shareLabel(); }, 1800);
+  };
+
   /* ---- Nav: shadow on scroll ---- */
   const nav = document.getElementById('nav');
   const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
@@ -392,6 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lightboxPoster: slide.lightboxPoster || slide.thumbnail || '',
       lightboxTitle:  slide.lightboxTitle  || '',
       href:           slide.href           || '',
+      mediaId:        slide.id             || '',
     }
   });
 
@@ -840,6 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.className = 'lightbox';
     overlay.innerHTML =
       '<button class="lightbox__close"  aria-label="Close">&#x2715;</button>' +
+      `<button class="share-btn lightbox__share" type="button">${shareLabel()}</button>` +
       '<button class="lightbox__prev"   aria-label="Previous">&#x2039;</button>' +
       '<div class="lightbox__body"></div>' +
       '<button class="lightbox__next"   aria-label="Next">&#x203A;</button>' +
@@ -850,6 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lbPrev    = overlay.querySelector('.lightbox__prev');
     const lbNext    = overlay.querySelector('.lightbox__next');
     const lbCounter = overlay.querySelector('.lightbox__counter');
+    const lbShare   = overlay.querySelector('.lightbox__share');
 
     let items = [];
     let idx   = 0;
@@ -895,6 +926,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lbPrev.style.display    = multi ? '' : 'none';
       lbNext.style.display    = multi ? '' : 'none';
       lbCounter.textContent   = multi ? (idx + 1) + ' / ' + items.length : '';
+      lbShare.style.display   = items[idx].dataset.mediaId ? '' : 'none';
     };
 
     const open = (allItems, startIdx) => {
@@ -912,6 +944,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     lbClose.addEventListener('click', close);
+    lbShare.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = items[idx]?.dataset.mediaId;
+      if (id) copyLink(shareUrl({ item: id }), lbShare);
+    });
     lbPrev.addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
     lbNext.addEventListener('click', e => { e.stopPropagation(); show(idx + 1); });
 
@@ -958,6 +995,7 @@ document.addEventListener('DOMContentLoaded', () => {
               '</svg>' +
               `<input type="search" class="vgrid__search" placeholder="${isAr ? 'ابحث...' : 'Search...'}">` +
             '</div>' +
+            (slides[0]?.id ? `<button class="share-btn vgrid__share" type="button">${shareLabel()}</button>` : '') +
             '<button class="vgrid__close" aria-label="Close">&#x2715;</button>' +
           '</div>' +
           '<div class="vgrid__body">' +
@@ -989,6 +1027,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const searchInput = overlay.querySelector('.vgrid__search');
         const cards       = [...overlay.querySelectorAll('.vgrid__card')];
         const emptyMsg    = overlay.querySelector('.vgrid__empty');
+
+        // Copy a link that opens this project folder (any of its items opens the whole folder)
+        const shareBtn = overlay.querySelector('.vgrid__share');
+        shareBtn?.addEventListener('click', () => copyLink(shareUrl({ item: slides[0].id }), shareBtn));
 
         const filterCards = q => {
           const query = (q || '').toLowerCase().trim();
@@ -1082,14 +1124,96 @@ document.addEventListener('DOMContentLoaded', () => {
     lbOpen = open; // expose to openVideoGrid
   })();
 
+  /* ---- Share links: ?item=<media id> opens that item's project ----
+     The admin media list copies links like /ar?item=920. On load, find the card that holds
+     the item, switch its agency to that tab, scroll there, mark the card and open the whole
+     project (its folder of videos / images), as a click on the card does. */
+  (() => {
+    const itemId = parseInt(new URLSearchParams(window.location.search).get('item') || '', 10);
+    if (!itemId || !lbOpen) return;
+
+    const parse = json => { try { return JSON.parse(json || '[]'); } catch (e) { return []; } };
+
+    // The item can sit in two tabs (e.g. Videos and Events): the first one on the page wins
+    let card = null, slides = [], index = 0;
+    for (const el of document.querySelectorAll('[data-proj-slides]')) {
+      const s = parse(el.dataset.projSlides);
+      const i = s.findIndex(x => x.id === itemId);
+      if (i >= 0) { card = el; slides = s; index = i; break; }
+    }
+    if (!card) {
+      const ad = document.querySelector(`.ad-card[data-media-id="${itemId}"]`);
+      if (ad) {
+        card = ad;
+        slides = [{ lightboxType: 'image', lightboxSrc: ad.dataset.img, lightboxTitle: ad.querySelector('img')?.alt || '' }];
+      }
+    }
+    if (!card) {
+      for (const el of document.querySelectorAll('[data-all-mixed-slides]')) {
+        const s = parse(el.dataset.allMixedSlides);
+        const i = s.findIndex(x => x.id === itemId);
+        if (i >= 0) { card = el; slides = s; index = i; break; }
+      }
+    }
+    if (!card) return; // hidden or deleted: the page just opens normally
+
+    // Switch the agency to the card's tab
+    const panel = card.closest('[data-panel]');
+    const section = card.closest('[data-agency-section]');
+    if (panel && section) {
+      section.querySelector(`.tabs__btn[data-tab="${panel.dataset.panel}"]`)?.click();
+    }
+
+    setTimeout(() => {
+      // Scroll to the card, or to the agency's media if "Show more" keeps the card folded away
+      const visible = card.offsetParent !== null;
+      (visible ? card : (card.closest('.showcase__right') || section || card))
+        .scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (visible) {
+        card.animate(
+          [{ boxShadow: '0 0 0 0 rgba(255,122,0,.0)' }, { boxShadow: '0 0 0 6px rgba(255,122,0,.85)' }, { boxShadow: '0 0 0 0 rgba(255,122,0,.0)' }],
+          { duration: 1400, iterations: 2, easing: 'ease-in-out' }
+        );
+      }
+
+      // Websites, apps and PDFs open in a new tab, which browsers block without a click: only mark them
+      const slide = slides[index] || {};
+      const isOutside = card.classList.contains('web-card') || card.classList.contains('app-card')
+        || /\.pdf$/i.test(slide.lightboxSrc || '');
+      if (isOutside || !slide.lightboxSrc) return;
+
+      setTimeout(() => {
+        if (card.matches('.phone[data-proj-slides]')) {
+          // Open the whole project, as a click on its card does: its folder of videos / images
+          // (a project with one item opens that item straight away)
+          card.click();
+        } else {
+          lbOpen(slides.map(slideToFakePhone), index);
+        }
+      }, 700);
+    }, 350);
+  })();
+
   /* ---- Sector filter ---- */
   let suppressHistory = false;
   const sectorBtns = [...document.querySelectorAll('.sector-pill')];
   if (sectorBtns.length) {
+    // "Copy link" for the chosen sector: opens the site filtered to it (e.g. kitchens only)
+    const sectorShare = document.createElement('button');
+    sectorShare.type = 'button';
+    sectorShare.className = 'share-btn sector-share';
+    sectorShare.innerHTML = shareLabel();
+    sectorShare.hidden = true;
+    document.querySelector('.sector-filter__pills')?.after(sectorShare);
+    sectorShare.addEventListener('click', () => {
+      const active = document.querySelector('.sector-pill.is-active')?.dataset.sector;
+      if (active && active !== 'all') copyLink(shareUrl({ sector: active }), sectorShare);
+    });
     sectorBtns.forEach(btn => btn.addEventListener('click', () => {
       sectorBtns.forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       const sector = btn.dataset.sector;
+      sectorShare.hidden = sector === 'all';
 
       // Sync URL
       if (!suppressHistory) {

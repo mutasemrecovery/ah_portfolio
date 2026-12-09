@@ -107,6 +107,11 @@
                             <div class="d-flex gap-1">
                                 <a href="{{ route('admin.agencies.media.edit', [$agency, $item]) }}"
                                    class="btn-icon-sm btn-edit"><i class="bi bi-pencil"></i></a>
+                                @if($item->is_active)
+                                {{-- Share link for clients: opens the site on this item (assets_front/js/app.js) --}}
+                                <button type="button" class="link-copy" data-link="{{ url('ar') }}?item={{ $item->id }}" title="نسخ رابط العمل بالعربي"><i class="bi bi-link-45deg"></i>AR</button>
+                                <button type="button" class="link-copy" data-link="{{ url('en') }}?item={{ $item->id }}" title="Copy the item link in English"><i class="bi bi-link-45deg"></i>EN</button>
+                                @endif
                                 <form action="{{ route('admin.agencies.media.destroy', [$agency, $item]) }}"
                                       method="POST" class="d-inline"
                                       onsubmit="return confirm('حذف هذا الوسيط؟')">
@@ -169,6 +174,22 @@
     font-size: 11px;
 }
 .filter-btn:not(.active) .filter-count { background: #f0f0f0; color: #555; }
+.link-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #dee2e6;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    color: #495057;
+    cursor: pointer;
+    transition: all .2s;
+}
+.link-copy:hover { border-color: #6c5ce7; color: #6c5ce7; }
+.link-copy.is-copied { background: #00b894; border-color: #00b894; color: #fff; }
 </style>
 @endpush
 
@@ -195,6 +216,36 @@
         counter.textContent = visible + ' وسيط';
     }));
 })();
+
+// Copy an item's share link (opens the site straight on that video / image)
+document.querySelectorAll('.link-copy').forEach(btn => btn.addEventListener('click', async () => {
+    const link = btn.dataset.link;
+    let copied = false;
+    try {
+        await navigator.clipboard.writeText(link);   // needs HTTPS (the live site)
+        copied = true;
+    } catch (e) {
+        // Older browsers / plain-HTTP: copy through a hidden text field
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand('copy'); } catch (e2) { copied = false; }
+        ta.remove();
+    }
+    if (!copied) {
+        // Last resort: show the link so it can be copied by hand
+        btn.title = link;
+        try { window.prompt('انسخ الرابط:', link); } catch (e3) { alert(link); }
+        return;
+    }
+    const label = btn.innerHTML;
+    btn.classList.add('is-copied');
+    btn.innerHTML = '<i class="bi bi-check2"></i>تم النسخ';
+    setTimeout(() => { btn.classList.remove('is-copied'); btn.innerHTML = label; }, 1600);
+}));
 </script>
 @endpush
 
